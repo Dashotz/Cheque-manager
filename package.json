@@ -1,0 +1,34 @@
+{
+  "name": "cheque-manager",
+  "version": "1.0.0",
+  "description": "Digital Cheque Printing and Management System for Philippine Banks",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "electron .",
+    "electron:dev": "vite --port 5173",
+    "build:exe": "vite build && electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^44.6.0",
+    "electron-builder": "^26.15.3",
+    "vite": "^6.2.0"
+  },
+  "build": {
+    "appId": "com.chequemanager.app",
+    "productName": "Cheque Manager",
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ]
+  }
+}

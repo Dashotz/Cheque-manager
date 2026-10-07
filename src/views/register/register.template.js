@@ -1,0 +1,74 @@
+/**
+ * Cheque Register (History) View Template
+ * Complete lifecycle ledger with status filter tabs, search, table and mobile cards
+ */
+
+export const registerTemplate = `
+<section class="view-panel" id="viewHistory">
+  <div class="view-header">
+    <div>
+      <h1 class="view-title">Cheque Register & Audit History</h1>
+      <p class="view-desc">Complete lifecycle ledger with status tracking, void reasons, and CSV export.</p>
+    </div>
+    <div class="view-actions">
+      <button id="btnExportCsv" class="btn-tactile btn-outline btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export CSV</span>
+      </button>
+      <button id="btnRegisterNewCheque" class="btn-tactile btn-primary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Issue New</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- FILTER & SEARCH BAR -->
+  <div class="filter-bar">
+    <div class="search-input-wrapper">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="inputSearchCheques" class="search-field" placeholder="Search by Payee, Date, or Amount...">
+    </div>
+    <div class="status-tabs" id="historyStatusTabs">
+      <button class="status-tab active" data-status="all">All (<span id="cntAll">0</span>)</button>
+      <button class="status-tab" data-status="issued">Issued (<span id="cntIssued">0</span>)</button>
+      <button class="status-tab" data-status="printed">Printed (<span id="cntPrinted">0</span>)</button>
+      <button class="status-tab" data-status="pdc">PDC (<span id="cntPdc">0</span>)</button>
+      <button class="status-tab" data-status="cleared">Cleared (<span id="cntCleared">0</span>)</button>
+      <button class="status-tab" data-status="void">Void (<span id="cntVoid">0</span>)</button>
+    </div>
+  </div>
+
+  <!-- TABLE FOR DESKTOP / CARD LIST FOR MOBILE -->
+  <div class="table-card-container">
+    <div class="responsive-table-wrap">
+      <table class="cheque-table" id="chequeTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Payee</th>
+            <th class="text-right">Amount (PHP)</th>
+            <th>Crossed</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="chequeTableBody">
+          <!-- Dynamic rows -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Card View (shown below 768px) -->
+    <div class="cheque-mobile-cards" id="chequeMobileCards">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="historyEmptyState" style="display: none;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+      <h3>No cheques found</h3>
+      <p>No cheque records match your current filter criteria.</p>
+    </div>
+  </div>
+</section>
+`;
