@@ -48,20 +48,14 @@ export function setupCalibrationView(sessionGetter, onSaved) {
 
   document.getElementById('btnSaveCalibration')?.addEventListener('click', () => {
     const session = getSession();
-    window.requestCrucialPasswordAuth(
-      'Authorize Calibration Change',
-      'Saving new printer calibration offsets requires password confirmation.',
-      () => {
-        calib.offsetXmm = parseFloat(inputX.value) || 0;
-        calib.offsetYmm = parseFloat(inputY.value) || 0;
-        const selectedMode = document.querySelector('input[name="feedOrientation"]:checked')?.value || 'carrier-short-bond';
-        calib.paperMode = selectedMode;
-        calib.feedOrientation = selectedMode;
-        saveCalibration(calib, session ? session.fullName : 'Admin');
-        if (onSavedCallback) onSavedCallback();
-        showToast('Printer calibration saved successfully', 'success');
-      }
-    );
+    calib.offsetXmm = parseFloat(inputX.value) || 0;
+    calib.offsetYmm = parseFloat(inputY.value) || 0;
+    const selectedMode = document.querySelector('input[name="feedOrientation"]:checked')?.value || 'carrier-short-bond';
+    calib.paperMode = selectedMode;
+    calib.feedOrientation = selectedMode;
+    saveCalibration(calib, session ? session.fullName : 'Admin');
+    if (onSavedCallback) onSavedCallback();
+    showToast('Printer calibration saved successfully', 'success');
   });
 
   document.getElementById('btnResetCalibration')?.addEventListener('click', () => {

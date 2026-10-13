@@ -52,14 +52,14 @@ const DEFAULT_CALIBRATION = {
   feedOrientation: 'carrier-short-bond',
   fields: {
     // Exact positions in millimeters measured from real BDO Cheque
-    // Date: Y=11.5mm (center of 8 MM-DD-YYYY boxes at Y=7.1mm..14.8mm, shifted right by 0.2in / 5.1mm)
-    // Payee: X=29.0mm, Y=18.5mm (sits right on 24.2mm pre-printed line)
-    // Amount Figures: X=152.0mm, Y=20.5mm (centered in 19.6mm..29.7mm white box)
-    // Amount Words: X=28.0mm, Y=26.2mm (sits right on 32.0mm PESOS pre-printed line)
-    date: { xMm: 154.1, yMm: 11.5, fontSizePt: 10.5 },
-    payee: { xMm: 29.0, yMm: 18.5, fontSizePt: 11.5 },
-    amountWords: { xMm: 28.0, yMm: 26.2, fontSizePt: 9.5 },
-    amountFigures: { xMm: 152.0, yMm: 20.5, fontSizePt: 12.0 },
+    // Date: X=156.62mm, Y=-1.2mm (shifted 0.5 in / 12.7 mm to top)
+    // Payee: X=29.0mm, Y=5.8mm (shifted 0.5 in / 12.7 mm to top)
+    // Amount Figures: X=152.0mm, Y=7.8mm (shifted 0.5 in / 12.7 mm to top)
+    // Amount Words: X=28.0mm, Y=13.5mm (shifted 0.5 in / 12.7 mm to top)
+    date: { xMm: 156.62, yMm: -1.2, fontSizePt: 10.5 },
+    payee: { xMm: 29.0, yMm: 5.8, fontSizePt: 11.5 },
+    amountWords: { xMm: 28.0, yMm: 13.5, fontSizePt: 9.5 },
+    amountFigures: { xMm: 152.0, yMm: 7.8, fontSizePt: 12.0 },
     crossCheque: { xMm: 0.0, yMm: 0.0, angleDeg: -45 }
   }
 };
@@ -213,6 +213,7 @@ export function saveCheque(chequeData, userId = 'system') {
       amount: Number(chequeData.amount),
       amountInWords: chequeData.amountInWords,
       isCrossed: !!chequeData.isCrossed,
+      crossStyle: chequeData.crossStyle || (chequeData.isCrossed ? 'account-payee' : ''),
       status: chequeData.status || 'issued', // draft, issued, printed, cleared, pdc, void
       remarks: chequeData.remarks || '',
       voidReason: '',
@@ -248,6 +249,12 @@ export function updateChequeStatus(id, newStatus, reason = '', userId = 'system'
   }
 }
 
+export function clearCheques() {
+  setLocal(STORAGE_KEYS.CHEQUES, []);
+  addAuditLog('Operator', 'REGISTER_CLEARED', 'Cleared all cheque records from register');
+  return [];
+}
+
 // ----------------- CALIBRATION REPOSITORY -----------------
 export function getCalibration() {
   const calib = getLocal(STORAGE_KEYS.CALIBRATION, DEFAULT_CALIBRATION);
@@ -259,14 +266,27 @@ export function getCalibration() {
       updated = true;
     }
     // Migrate to precise BDO scan positions if previous values were from old defaults
-    if (!calib.version || calib.version < 6) {
-      calib.fields.date = { xMm: 154.1, yMm: 11.5, fontSizePt: 10.5 };
-      calib.fields.payee = { xMm: 29.0, yMm: 18.5, fontSizePt: 11.5 };
-      calib.fields.amountWords = { xMm: 28.0, yMm: 26.2, fontSizePt: 9.5 };
-      calib.fields.amountFigures = { xMm: 152.0, yMm: 20.5, fontSizePt: 12.0 };
+    if (!calib.version || calib.version < 8) {
+      calib.fields.date = { xMm: 156.62, yMm: -1.2, fontSizePt: 10.5 };
+      calib.fields.payee = { xMm: 29.0, yMm: 5.8, fontSizePt: 11.5 };
+      calib.fields.amountWords = { xMm: 28.0, yMm: 13.5, fontSizePt: 9.5 };
+      calib.fields.amountFigures = { xMm: 152.0, yMm: 7.8, fontSizePt: 12.0 };
       calib.fields.crossCheque = { xMm: 0.0, yMm: 0.0, angleDeg: -45 };
       calib.paperMode = 'carrier-short-bond';
-      calib.version = 6;
+      calib.version = 9;
+      updated = true;
+    } else if (calib.version < 9) {
+      // Shift date, amount in figures and words, and payee 0.5 inch (12.7 mm) to top
+      const d = calib.fields.date || {};
+      const p = calib.fields.payee || {};
+      const af = calib.fields.amountFigures || {};
+      const aw = calib.fields.amountWords || {};
+
+      calib.fields.date = { ...d, yMm: Number(((d.yMm ?? 11.5) - 12.7).toFixed(2)) };
+      calib.fields.payee = { ...p, yMm: Number(((p.yMm ?? 18.5) - 12.7).toFixed(2)) };
+      calib.fields.amountFigures = { ...af, yMm: Number(((af.yMm ?? 20.5) - 12.7).toFixed(2)) };
+      calib.fields.amountWords = { ...aw, yMm: Number(((aw.yMm ?? 26.2) - 12.7).toFixed(2)) };
+      calib.version = 9;
       updated = true;
     }
     if (updated) {
@@ -311,13 +331,29 @@ export function addAuditLog(userId, action, details) {
   setLocal(STORAGE_KEYS.AUDIT_LOGS, logs);
 }
 
-// Cleans legacy sample data if present so system starts fresh with 0 cheques and 0 payees
+// Completely purges all transaction and payee records from local storage
+export function clearAllDatabase() {
+  localStorage.removeItem(STORAGE_KEYS.CHEQUES);
+  localStorage.removeItem(STORAGE_KEYS.PAYEES);
+  localStorage.removeItem(STORAGE_KEYS.AUDIT_LOGS);
+  setLocal(STORAGE_KEYS.CHEQUES, []);
+  setLocal(STORAGE_KEYS.PAYEES, []);
+  setLocal(STORAGE_KEYS.AUDIT_LOGS, []);
+}
+
+// Cleans legacy test/sample data so system starts completely fresh with 0 cheques and 0 payees
 export function seedSampleDataIfEmpty() {
+  const isPurged = localStorage.getItem('cheque_manager_db_purged_v1');
+  if (!isPurged) {
+    clearAllDatabase();
+    localStorage.setItem('cheque_manager_db_purged_v1', 'true');
+    return;
+  }
   const cheques = getCheques();
   const cleaned = cheques.filter(c => !c.id.startsWith('chk_sample_'));
   if (cleaned.length !== cheques.length) {
     setLocal(STORAGE_KEYS.CHEQUES, cleaned);
   }
-  // Ensure legacy default payees are scrubbed from local storage
   getPayees();
 }
+

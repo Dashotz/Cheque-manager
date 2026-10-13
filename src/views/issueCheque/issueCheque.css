@@ -1,0 +1,917 @@
+/* ==============================================================================
+   VIEW 1: DIGITAL CHEQUE ISSUANCE & PHOTOREALISTIC CANVAS
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   VIEW 1: DIGITAL CHEQUE ISSUANCE LAYOUT
+   -------------------------------------------------------------------------- */
+.issuing-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.cheque-preview-card {
+  position: sticky;
+  top: 24px;
+}
+
+.cheque-preview-card, .cheque-form-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.card-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.tag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+.tag-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.card-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Toggle Switch Control */
+.toggle-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.toggle-control input {
+  display: none;
+}
+.toggle-slider {
+  width: 34px;
+  height: 18px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  border-radius: 20px;
+  position: relative;
+  transition: all 0.2s var(--ease-spring-snappy);
+}
+.toggle-slider::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  top: 2px;
+  left: 2px;
+  transition: all 0.2s var(--ease-spring-snappy);
+}
+.toggle-control input:checked + .toggle-slider {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+.toggle-control input:checked + .toggle-slider::after {
+  transform: translateX(16px);
+  background: #FFFFFF;
+}
+.toggle-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   PHYSICAL CHEQUE CANVAS (True Aspect Ratio: 203.2mm x 76.2mm ≈ 2.667)
+   -------------------------------------------------------------------------- */
+.cheque-stage-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #05070B;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cheque-canvas {
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  position: relative;
+  border-radius: 4px;
+  box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  user-select: none;
+  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: chequeCanvas;
+}
+
+/* Hide background if toggle switched off */
+.cheque-canvas[data-show-bg="false"] .cheque-top-white-band,
+.cheque-canvas[data-show-bg="false"] .cheque-body-pattern {
+  opacity: 0.18;
+}
+
+/* 1. TOP WHITE HEADER BAND */
+.cheque-top-white-band {
+  background: #FFFFFF;
+  height: 22%;
+  border-bottom: 1.5px solid #CBD5E1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.2% 3.5%;
+  color: #0F172A;
+  z-index: 2;
+  transition: opacity 0.2s ease;
+}
+
+.top-micro-label {
+  font-size: clamp(6px, 1.24cqw, 10px);
+  font-weight: 700;
+  color: #64748B;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.top-bold-val {
+  font-size: clamp(8px, 1.6cqw, 13px);
+  font-weight: 800;
+  color: #0F172A;
+  margin-top: 2px;
+  line-height: 1.15;
+}
+
+.top-acc-num {
+  margin-left: 28px;
+}
+
+.top-acc-name {
+  max-width: 44%;
+}
+
+.top-check-brstn {
+  display: flex;
+  gap: 20px;
+}
+
+/* 2. SECURITY PATTERN MAIN CHEQUE BODY */
+.cheque-body-pattern {
+  flex: 1;
+  position: relative;
+  background-color: #D3E4F2;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.45) 0%, transparent 80%),
+    repeating-linear-gradient(45deg, rgba(0, 43, 73, 0.035) 0, rgba(0, 43, 73, 0.035) 1px, transparent 0, transparent 4px),
+    repeating-linear-gradient(-45deg, rgba(0, 43, 73, 0.035) 0, rgba(0, 43, 73, 0.035) 1px, transparent 0, transparent 4px);
+  padding: 1.5% 3.5%;
+  transition: opacity 0.2s ease;
+}
+
+/* Left Vertical Documentary Stamp */
+.doc-stamp-vert {
+  position: absolute;
+  left: 1%;
+  bottom: 24%;
+  transform: rotate(-90deg);
+  transform-origin: left bottom;
+  font-size: clamp(5px, 0.96cqw, 8px);
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* DATE SECTION (Top Right - Compressed Proportions) */
+.bdo-date-container {
+  position: absolute;
+  top: 3.5%;
+  right: 3.5%;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.date-label-side {
+  font-size: clamp(7px, 1.3cqw, 11px);
+  font-weight: 800;
+  color: #1E293B;
+  margin-top: 2px;
+}
+.date-boxes-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.date-boxes-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+}
+.d-box {
+  width: clamp(10px, 2.32cqw, 18px);
+  height: clamp(14px, 3.04cqw, 24px);
+  background: #FFFFFF;
+  border: 1.2px solid #64748B;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', Arial, sans-serif;
+  font-size: clamp(8px, 1.84cqw, 14px);
+  font-weight: 800;
+  color: #050811;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+}
+.d-hyphen {
+  font-size: clamp(7px, 1.44cqw, 11px);
+  color: #64748B;
+  font-weight: 700;
+  padding: 0;
+}
+.date-sub-letters {
+  display: flex;
+  font-size: clamp(5px, 0.88cqw, 8px);
+  font-weight: 800;
+  color: #64748B;
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 1px;
+}
+.sub-space {
+  width: 3px;
+}
+
+/* PAYEE ROW + AMOUNT IN FIGURES WHITE BOX */
+.bdo-payee-amount-row {
+  position: absolute;
+  top: 24%;
+  left: 3.5%;
+  right: 3.5%;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.bdo-payee-block {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-bottom: 2px;
+}
+.payee-label-two-lines {
+  font-size: clamp(6px, 1.24cqw, 10px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: #0F172A;
+  white-space: nowrap;
+}
+.payee-line-wrapper {
+  flex: 1;
+  position: relative;
+}
+.dynamic-payee-text {
+  font-size: clamp(9px, 1.9cqw, 16px);
+  font-weight: 700;
+  color: #050811;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-bottom: 2px;
+  line-height: 1.2;
+  min-height: clamp(12px, 2.4cqw, 20px);
+}
+.payee-solid-underline {
+  width: 100%;
+  border-bottom: 1.2px solid #64748B;
+}
+
+.bdo-amount-box-block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.p-symbol-bold {
+  font-size: clamp(10px, 2.2cqw, 18px);
+  font-weight: 900;
+  color: #0F172A;
+}
+.amount-figures-white-box {
+  width: clamp(140px, 30cqw, 240px);
+  height: clamp(24px, 5cqw, 38px);
+  background: #FFFFFF;
+  border: 1.5px solid #64748B;
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  justify-content: flex-end;
+}
+.dynamic-amount-number {
+  font-family: 'Outfit', Arial, sans-serif;
+  font-size: clamp(11px, 2.2cqw, 18px);
+  font-weight: 800;
+  color: #050811;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* PESOS WORDS ROW */
+.bdo-words-row {
+  position: absolute;
+  top: 48%;
+  left: 3.5%;
+  right: 3.5%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pesos-label-bold {
+  font-size: clamp(7px, 1.44cqw, 12px);
+  font-weight: 900;
+  color: #0F172A;
+  margin-top: 1px;
+}
+.words-line-wrapper {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.dynamic-words-text {
+  font-size: clamp(7.5px, 1.2cqw, 11px);
+  font-weight: 700;
+  color: #050811;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: visible;
+  letter-spacing: -0.015em;
+  padding-bottom: 2px;
+  line-height: 1.2;
+  min-height: clamp(10px, 1.8cqw, 16px);
+}
+.words-solid-underline {
+  width: 100%;
+  border-bottom: 1.2px solid #64748B;
+  margin-top: 1px;
+  margin-bottom: 3px;
+}
+.bdo-disclaimer-text {
+  font-size: clamp(5px, 0.92cqw, 7.5px);
+  font-weight: 600;
+  color: #94A3B8;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* BOTTOM FOOTER ROW: BDO LOGO + BRANCH & SIGNATURE WHITE BOX */
+.bdo-footer-bottom-row {
+  position: absolute;
+  bottom: 12%;
+  left: 3.5%;
+  right: 3.5%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.bdo-branch-info-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.placeholder-bank-mark {
+  font-size: clamp(7px, 1.44cqw, 11px);
+  font-weight: 800;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px dashed #94A3B8;
+  padding: 3px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+.placeholder-branch-text {
+  font-size: clamp(6px, 1.1cqw, 9px);
+  font-weight: 600;
+  color: #64748B;
+  letter-spacing: 0.04em;
+}
+
+.bdo-signature-box-wrap {
+  width: clamp(140px, 35cqw, 260px);
+}
+.signature-embossed-white-box {
+  width: 100%;
+  height: clamp(26px, 7cqw, 48px);
+  background: #FFFFFF;
+  border: 1.5px solid #64748B;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 3px rgba(0,0,0,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.placeholder-sig-text {
+  font-size: clamp(7px, 1.3cqw, 10px);
+  font-weight: 700;
+  color: #94A3B8;
+  letter-spacing: 0.06em;
+}
+
+/* BOTTOM MICR ENCODING LINE PLACEHOLDER */
+.bdo-micr-line {
+  position: absolute;
+  bottom: 2.2%;
+  left: 14%;
+  font-size: clamp(8px, 1.76cqw, 13px);
+  letter-spacing: 0.12em;
+  color: #0F172A;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+/* OPTIONAL CROSS CHEQUE STAMP (Philippine Banking Standard Symmetrical Parallel Stamp) */
+.cheque-cross-stamp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 17.2%;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  z-index: 25;
+  overflow: visible;
+}
+.cross-svg-canvas {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+/* Helper bar below preview */
+.preview-helper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.helper-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.4;
+  min-width: 0;
+  word-break: break-word;
+}
+.calibration-preview-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--bg-surface-elevated);
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   RAPID-INPUT FORM CRAFT
+   -------------------------------------------------------------------------- */
+.check-seq-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.input-check-seq {
+  width: 110px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  border-radius: 6px;
+}
+
+.cheque-entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row-dual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group-compact {
+  gap: 4px;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.input-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.label-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+.input-hint {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.quick-date-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-field, .input-textarea, .select-field {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  border-radius: 9px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  transition: all 0.15s ease;
+}
+
+.input-field:hover, .input-textarea:hover, .select-field:hover {
+  border-color: var(--border-active);
+}
+
+.input-field:focus, .input-textarea:focus, .select-field:focus {
+  border-color: var(--accent-primary);
+  background: var(--bg-surface-active);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  outline: none;
+}
+
+.input-uppercase {
+  text-transform: uppercase;
+}
+
+.input-with-prefix {
+  position: relative;
+}
+.currency-prefix {
+  position: absolute;
+  left: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.input-amount {
+  padding-left: 34px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.input-textarea {
+  resize: vertical;
+  min-height: 52px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.input-sm {
+  padding: 8px 12px;
+  font-size: 12.5px;
+}
+
+/* Dynamic Payee History */
+.payee-history-section {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.payee-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  padding: 0 2px;
+}
+
+.history-label-title {
+  display: flex;
+  align-items: center;
+  color: var(--accent-gold);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.history-label-hint {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+.quick-payee-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.payee-chip-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: all 0.18s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.payee-chip-pill:hover {
+  border-color: var(--border-active);
+  background: var(--bg-surface-active);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.payee-chip-text {
+  padding: 5px 9px 5px 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+  transition: color 0.15s ease;
+  font-family: inherit;
+}
+
+.payee-chip-pill:hover .payee-chip-text {
+  color: var(--text-main);
+}
+
+.payee-chip-remove {
+  padding: 5px 8px 5px 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.payee-chip-remove:hover {
+  color: #EF4444;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.payee-history-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed var(--border-subtle);
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* CROSS CHEQUE CARD IN ENTRY FORM */
+.cross-toggle-group {
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.cross-cheque-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--bg-surface-elevated);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 10px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cross-cheque-card:hover {
+  border-color: var(--accent-primary);
+  background: rgba(59, 130, 246, 0.04);
+}
+
+.cross-cheque-card.is-active {
+  border-color: var(--accent-primary);
+  background: rgba(59, 130, 246, 0.08);
+  box-shadow: 0 0 0 1px var(--accent-primary), 0 3px 12px rgba(59, 130, 246, 0.15);
+}
+
+.cross-card-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.cross-badge-pill {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -1px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.cross-cheque-card.is-active .cross-badge-pill {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+.cross-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cross-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cross-card-label {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--text-main);
+}
+
+.cross-status-chip {
+  font-size: 10px;
+  padding: 2px 7px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.cross-card-description {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.cross-style-selector {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.cross-style-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s var(--ease-spring-gentle);
+  outline: none;
+}
+
+.cross-style-pill:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-main);
+}
+
+.cross-style-pill.active {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+body.theme-light .cross-style-pill.active {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: #2563EB;
+  color: #1D4ED8;
+}
+
+.cross-card-switch {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.form-actions-bar {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.form-actions-bar .btn-tactile {
+  flex: 1;
+}
+.form-actions-bar .btn-primary {
+  flex: 1.6;
+}
+

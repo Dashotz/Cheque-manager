@@ -19,9 +19,9 @@ export function applyPrintPageStyle(paperMode) {
     el.textContent = `
       @media print {
         @page { size: 8in 3in landscape; margin: 0; }
-        html, body { width: 8in !important; height: 3in !important; }
-        #printContainer, .print-container-layer { width: 8in !important; height: 3in !important; }
-        .physical-print-leaf { width: 8in !important; height: 3in !important; top: 0 !important; left: 0 !important; }
+        html, body { width: 8in !important; height: 3in !important; overflow: visible !important; }
+        #printContainer, .print-container-layer { width: 8in !important; height: 3in !important; overflow: visible !important; }
+        .physical-print-leaf { width: 8in !important; height: 3in !important; top: 0 !important; left: 0 !important; overflow: visible !important; }
       }
     `;
   } else {
@@ -29,9 +29,9 @@ export function applyPrintPageStyle(paperMode) {
     el.textContent = `
       @media print {
         @page { size: letter portrait; margin: 0; }
-        html, body { width: 8.5in !important; height: 11in !important; }
-        #printContainer, .print-container-layer { width: 8.5in !important; height: 11in !important; }
-        .physical-print-leaf { width: 8.0in !important; height: 3.0in !important; top: 0 !important; left: 0 !important; }
+        html, body { width: 8.5in !important; height: 11in !important; overflow: visible !important; }
+        #printContainer, .print-container-layer { width: 8.5in !important; height: 11in !important; overflow: visible !important; }
+        .physical-print-leaf { width: 8.0in !important; height: 3.0in !important; top: 0 !important; left: 0 !important; overflow: visible !important; }
       }
     `;
   }
@@ -53,12 +53,12 @@ export function executePhysicalChequePrint(cheque) {
   const offY = Number(calib.offsetYmm) || 0;
   const fields = calib.fields;
 
-  // 1. Date Field (Top Right: Y=11.5mm, 8 distinct boxes for MM-DD-YYYY)
+  // 1. Date Field (Top Right: Y=-1.2mm, 8 distinct boxes for MM-DD-YYYY)
   const [y, m, d] = (cheque.date || '').split('-');
   const dateEl = document.createElement('div');
   dateEl.className = 'phys-field phys-date-container';
-  const datePosX = (fields.date?.xMm ?? 154.1) + offX;
-  const datePosY = (fields.date?.yMm ?? 11.5) + offY;
+  const datePosX = (fields.date?.xMm ?? 156.62) + offX;
+  const datePosY = (fields.date?.yMm ?? -1.2) + offY;
   dateEl.style.left = `${datePosX}mm`;
   dateEl.style.top = `${datePosY}mm`;
   dateEl.innerHTML = `
@@ -75,20 +75,21 @@ export function executePhysicalChequePrint(cheque) {
   `;
   leaf.appendChild(dateEl);
 
-  // 2. Payee Field (Line 2 Left: sits right above 24.2mm pre-printed line)
+  // 2. Payee Field (Line 2 Left: sits right above pre-printed line)
   const payeeEl = document.createElement('div');
   payeeEl.className = 'phys-field phys-payee';
   payeeEl.style.left = `${(fields.payee?.xMm ?? 29.0) + offX}mm`;
-  payeeEl.style.top = `${(fields.payee?.yMm ?? 18.5) + offY}mm`;
+  payeeEl.style.top = `${(fields.payee?.yMm ?? 5.8) + offY}mm`;
   payeeEl.textContent = cheque.payee;
   leaf.appendChild(payeeEl);
 
-  // 3. Amount in Words (Line 3 Left: sits right above 32.0mm PESOS pre-printed line)
+  // 3. Amount in Words (Line 3 Left: sits right above PESOS pre-printed line)
   const wordsEl = document.createElement('div');
   wordsEl.className = 'phys-field phys-words';
   wordsEl.style.left = `${(fields.amountWords?.xMm ?? 28.0) + offX}mm`;
-  wordsEl.style.top = `${(fields.amountWords?.yMm ?? 26.2) + offY}mm`;
-  const wLen = (cheque.amountInWords || '').length;
+  wordsEl.style.top = `${(fields.amountWords?.yMm ?? 13.5) + offY}mm`;
+  const rawWords = (cheque.amountInWords || '').replace(/-/g, ' ');
+  const wLen = rawWords.length;
   if (wLen > 90) {
     wordsEl.style.fontSize = '8.0pt';
     wordsEl.style.letterSpacing = '-0.25px';
@@ -100,14 +101,14 @@ export function executePhysicalChequePrint(cheque) {
   } else {
     wordsEl.style.fontSize = `${fields.amountWords?.fontSizePt || 9.5}pt`;
   }
-  wordsEl.textContent = cheque.amountInWords;
+  wordsEl.textContent = rawWords;
   leaf.appendChild(wordsEl);
 
-  // 4. Amount in Figures (Line 2 Right: centered in 19.6mm..29.7mm white box)
+  // 4. Amount in Figures (Line 2 Right: centered in white box)
   const figEl = document.createElement('div');
   figEl.className = 'phys-field phys-figures';
   figEl.style.left = `${(fields.amountFigures?.xMm ?? 152.0) + offX}mm`;
-  figEl.style.top = `${(fields.amountFigures?.yMm ?? 20.5) + offY}mm`;
+  figEl.style.top = `${(fields.amountFigures?.yMm ?? 7.8) + offY}mm`;
   figEl.textContent = Number(cheque.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   leaf.appendChild(figEl);
 
@@ -117,7 +118,8 @@ export function executePhysicalChequePrint(cheque) {
     crossEl.className = 'phys-field phys-cross-container';
     crossEl.style.left = `${(fields.crossCheque?.xMm ?? 0.0) + offX}mm`;
     crossEl.style.top = `${(fields.crossCheque?.yMm ?? 0.0) + offY}mm`;
-    const isLinesOnly = cheque.crossStyle === 'lines-only';
+    const crossStyle = cheque.crossStyle || (document.getElementById('btnCrossStyleLinesOnly')?.classList.contains('active') ? 'lines-only' : 'account-payee');
+    const isLinesOnly = crossStyle === 'lines-only';
     crossEl.innerHTML = `
       <svg width="35mm" height="35mm" viewBox="0 0 100 100" style="overflow: visible; display: block;">
         <g transform="translate(50, 47) rotate(-45)">
@@ -203,15 +205,15 @@ export function executeTestSheetPrint() {
       <div style="position: absolute; top: 60mm; left: 1mm; font-size: 6pt; color: #555;">— 60mm</div>
       <div style="position: absolute; top: 74mm; left: 1mm; font-size: 6pt; color: #555;">— 76.2mm</div>
 
-      <!-- 1. DATE BOX OUTLINE & TEST DIGITS (Shifted 0.2in / 5.1mm right) -->
-      <div style="position: absolute; top: 7.1mm; left: 145.1mm; font-size: 6.5pt; color: #666; font-weight: bold;">
+      <!-- 1. DATE BOX OUTLINE & TEST DIGITS (Shifted +0.3in / +7.62mm to the right) -->
+      <div style="position: absolute; top: 7.1mm; left: 147.62mm; font-size: 6.5pt; color: #666; font-weight: bold;">
         DATE
       </div>
-      <div style="position: absolute; top: 7.1mm; left: 153.9mm; width: 44.5mm; height: 7.5mm; border: 1px dotted #888; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">
+      <div style="position: absolute; top: 7.1mm; left: 156.42mm; width: 44.5mm; height: 7.5mm; border: 1px dotted #888; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">
         <span style="font-size: 5.5pt; color: #888;">[MM - DD - YYYY]</span>
       </div>
       <!-- Test Date text at exact calibrated position -->
-      <div class="phys-field phys-date-container" style="left: ${(fields.date?.xMm ?? 154.1) + offX}mm; top: ${(fields.date?.yMm ?? 11.5) + offY}mm;">
+      <div class="phys-field phys-date-container" style="left: ${(fields.date?.xMm ?? 156.62) + offX}mm; top: ${(fields.date?.yMm ?? -1.2) + offY}mm;">
         <span class="phys-digit">1</span>
         <span class="phys-digit">0</span>
         <span class="phys-date-gap"></span>
@@ -229,7 +231,7 @@ export function executeTestSheetPrint() {
         PAY TO THE ORDER OF
       </div>
       <div style="position: absolute; top: 24.2mm; left: 22mm; width: 129mm; border-bottom: 1px dotted #888;"></div>
-      <div class="phys-field phys-payee" style="left: ${(fields.payee?.xMm ?? 29.0) + offX}mm; top: ${(fields.payee?.yMm ?? 18.5) + offY}mm;">
+      <div class="phys-field phys-payee" style="left: ${(fields.payee?.xMm ?? 29.0) + offX}mm; top: ${(fields.payee?.yMm ?? 5.8) + offY}mm;">
         JUAN DELA CRUZ
       </div>
 
@@ -238,7 +240,7 @@ export function executeTestSheetPrint() {
       <div style="position: absolute; top: 19.6mm; left: 144.5mm; width: 51.2mm; height: 10.1mm; border: 1px dotted #888; box-sizing: border-box;">
         <span style="position: absolute; top: 0.5mm; right: 1mm; font-size: 5.5pt; color: #aaa;">[AMOUNT BOX]</span>
       </div>
-      <div class="phys-field phys-figures" style="left: ${(fields.amountFigures?.xMm ?? 152.0) + offX}mm; top: ${(fields.amountFigures?.yMm ?? 20.5) + offY}mm;">
+      <div class="phys-field phys-figures" style="left: ${(fields.amountFigures?.xMm ?? 152.0) + offX}mm; top: ${(fields.amountFigures?.yMm ?? 7.8) + offY}mm;">
         150,000.00
       </div>
 
@@ -247,7 +249,7 @@ export function executeTestSheetPrint() {
         PESOS
       </div>
       <div style="position: absolute; top: 32.0mm; left: 22mm; width: 129mm; border-bottom: 1px dotted #888;"></div>
-      <div class="phys-field phys-words" style="left: ${(fields.amountWords?.xMm ?? 28.0) + offX}mm; top: ${(fields.amountWords?.yMm ?? 26.2) + offY}mm;">
+      <div class="phys-field phys-words" style="left: ${(fields.amountWords?.xMm ?? 28.0) + offX}mm; top: ${(fields.amountWords?.yMm ?? 13.5) + offY}mm;">
         ONE HUNDRED FIFTY THOUSAND PESOS ONLY
       </div>
 

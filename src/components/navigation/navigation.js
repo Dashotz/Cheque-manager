@@ -53,42 +53,15 @@ export function toggleTheme() {
 /**
  * ----------------- ROLE PERMISSIONS & HEADER STATE -----------------
  */
-export function applyRolePermissions(session) {
-  const currentSession = session || currentSessionGetter();
-  if (!currentSession) return;
-  const isAdmin = currentSession.role === 'admin';
-
-  // Toggle body classes for CSS styling
-  if (isAdmin) {
-    document.body.classList.remove('role-clerk', 'role-issuer', 'role-user');
-    document.body.classList.add('role-admin');
-  } else {
-    document.body.classList.remove('role-admin');
-    document.body.classList.add('role-clerk');
-  }
-
-  // Hide or show Admin-only navigation and sections
+export function applyRolePermissions() {
+  document.body.classList.remove('role-clerk', 'role-issuer', 'role-user');
+  document.body.classList.add('role-admin');
   document.querySelectorAll('.admin-only').forEach(el => {
-    el.style.display = isAdmin ? 'flex' : 'none';
+    el.style.display = 'flex';
   });
 }
 
-export function updateHeaderUI(session) {
-  const currentSession = session || currentSessionGetter();
-  if (currentSession) {
-    const uName = document.getElementById('headerUserName');
-    const uRole = document.getElementById('headerUserRole');
-    const uAvatar = document.getElementById('headerUserAvatar');
-    const lName = document.getElementById('lockUserName');
-    const lAvatar = document.getElementById('lockUserAvatar');
-
-    if (uName) uName.textContent = currentSession.fullName;
-    if (uRole) uRole.textContent = currentSession.role === 'admin' ? 'ADMIN' : 'OFFICER';
-    if (uAvatar) uAvatar.textContent = currentSession.fullName.substring(0, 2).toUpperCase();
-    if (lName) lName.textContent = currentSession.fullName;
-    if (lAvatar) lAvatar.textContent = currentSession.fullName.substring(0, 2).toUpperCase();
-  }
-
+export function updateHeaderUI() {
   // Update history count badge
   const allCheques = getCheques();
   const countBadge = document.getElementById('navChequeCount');
@@ -99,15 +72,6 @@ export function updateHeaderUI(session) {
  * ----------------- VIEW SWITCHER -----------------
  */
 export function switchView(viewId) {
-  const currentSession = currentSessionGetter();
-
-  // Guard admin-only views from standard users
-  if (currentSession && currentSession.role !== 'admin' && (viewId === 'calibration' || viewId === 'settings')) {
-    showToast('Restricted: Administrator access required', 'error');
-    switchView('new-cheque');
-    return;
-  }
-
   // Update sidebar active state
   document.querySelectorAll('.nav-item').forEach(el => {
     el.classList.toggle('active', el.dataset.view === viewId);
@@ -134,52 +98,51 @@ export function switchView(viewId) {
 /**
  * ----------------- NAVIGATION SETUP -----------------
  */
-export function setupNavigation({ getSession, onLockScreen, onLogout, onViewSwitch }) {
-  currentSessionGetter = getSession || (() => null);
+export function setupNavigation({ onViewSwitch }) {
   if (onViewSwitch) onViewChanged = onViewSwitch;
+
+  const closeMobileDrawer = () => {
+    document.getElementById('appSidebar')?.classList.remove('open');
+    document.getElementById('sidebarBackdrop')?.classList.remove('active');
+  };
 
   const navItems = document.querySelectorAll('.nav-item');
   navItems.forEach(btn => {
     btn.addEventListener('click', () => {
       const targetView = btn.dataset.view;
       switchView(targetView);
-      // Close mobile drawer if open
-      document.getElementById('appSidebar')?.classList.remove('open');
+      closeMobileDrawer();
     });
   });
 
-  // Mobile drawer toggle
+  // Mobile drawer toggle & backdrop
   const mobileToggle = document.getElementById('mobileNavToggle');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
   mobileToggle?.addEventListener('click', () => {
-    document.getElementById('appSidebar')?.classList.toggle('open');
+    const sidebar = document.getElementById('appSidebar');
+    const isOpen = sidebar?.classList.toggle('open');
+    if (isOpen) {
+      sidebarBackdrop?.classList.add('active');
+    } else {
+      sidebarBackdrop?.classList.remove('active');
+    }
   });
 
-  // Header lock screen button
-  document.getElementById('btnLockScreen')?.addEventListener('click', () => {
-    if (onLockScreen) onLockScreen();
+  sidebarBackdrop?.addEventListener('click', () => {
+    closeMobileDrawer();
   });
 
-  // Header logout button
-  document.getElementById('btnLogout')?.addEventListener('click', () => {
-    clearSession();
-    closeAllModals();
-    if (onLogout) onLogout();
-    showToast('Signed out successfully', 'info');
-  });
-
-  // Keyboard Hotkeys: Alt+N (New Cheque), Alt+L (Lock Screen), Esc (Close Modals)
+  // Keyboard Hotkeys: Alt+N (New Cheque), Esc (Close Modals & Mobile Drawer)
   window.addEventListener('keydown', (e) => {
     if (e.altKey && (e.key === 'n' || e.key === 'N')) {
       e.preventDefault();
       switchView('new-cheque');
       document.getElementById('inputPayee')?.focus();
     }
-    if (e.altKey && (e.key === 'l' || e.key === 'L')) {
-      e.preventDefault();
-      if (onLockScreen) onLockScreen();
-    }
     if (e.key === 'Escape') {
       closeAllModals();
+      closeMobileDrawer();
     }
   });
 

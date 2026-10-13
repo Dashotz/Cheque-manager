@@ -24,11 +24,10 @@ import { settingsTemplate } from './views/settings/settings.template.js';
 import { modalsTemplate } from './components/modals/modals.template.js';
 
 // Services
-import { initUsers, getCurrentSession } from './services/auth.js';
+import { getCurrentSession } from './services/auth.js';
 import { seedSampleDataIfEmpty, getActiveAccount } from './services/storage.js';
 
 // UI Components
-import { showToast } from './components/toast/toast.js';
 import { 
   initTheme, 
   switchView, 
@@ -36,13 +35,6 @@ import {
   updateHeaderUI, 
   applyRolePermissions 
 } from './components/navigation/navigation.js';
-import { 
-  setupLoginAndLock, 
-  showLoginOverlay, 
-  hideLoginOverlay, 
-  lockAppScreen, 
-  getIdleManager 
-} from './components/modals/loginOverlay.js';
 import { setupPasswordModals } from './components/modals/authModal.js';
 
 // View Controllers
@@ -78,64 +70,35 @@ async function initApp() {
 
   // 3. Initialize Design System Theme & Database Seeds
   initTheme();
-  await initUsers();
   seedSampleDataIfEmpty();
 
-  // 4. Setup Global Password Confirmation Gate & Void Modal
+  // 4. Setup Void Cheque Confirmation Modal
   setupPasswordModals(
     () => currentSession,
     () => {
       renderHistoryView();
       renderDashboardView();
-      updateHeaderUI(currentSession);
+      updateHeaderUI();
     }
   );
 
-  // 5. Setup Unified Authentication & Inactivity Lock Screen
-  setupLoginAndLock({
-    getSession: () => currentSession,
-    onLoginSuccess: (user) => {
-      currentSession = user;
-      updateHeaderUI(currentSession);
-      applyRolePermissions(currentSession);
-      if (currentSession.role === 'admin') {
-        switchView('dashboard');
-        showToast(`Welcome, ${currentSession.fullName} (Administrator)`, 'success');
-      } else {
-        switchView('new-cheque');
-        showToast(`Welcome, ${currentSession.fullName} (Cheque Officer)`, 'success');
-      }
-    },
-    onLogout: () => {
-      currentSession = null;
-    }
-  });
-
-  // 6. Setup Navigation, Responsive Drawer & Global Hotkeys
+  // 5. Setup Navigation, Responsive Drawer & Global Hotkeys
   setupNavigation({
-    getSession: () => currentSession,
-    onLockScreen: () => lockAppScreen(),
-    onLogout: () => {
-      currentSession = null;
-      const im = getIdleManager();
-      if (im) im.stop();
-      showLoginOverlay();
-    },
     onViewSwitch: (viewId) => {
       if (viewId === 'dashboard') renderDashboardView();
       if (viewId === 'history') renderHistoryView();
-      if (viewId === 'new-cheque') updateHeaderUI(currentSession);
+      if (viewId === 'new-cheque') updateHeaderUI();
     }
   });
 
-  // 7. Initialize Feature Views
+  // 6. Initialize Feature Views
   setupChequeIssuing(
     () => currentSession,
     () => getActiveAccount(),
     () => {
       renderDashboardView();
       renderHistoryView();
-      updateHeaderUI(currentSession);
+      updateHeaderUI();
     }
   );
 
@@ -146,7 +109,7 @@ async function initApp() {
     () => currentSession,
     () => {
       renderDashboardView();
-      updateHeaderUI(currentSession);
+      updateHeaderUI();
     }
   );
 
@@ -161,30 +124,14 @@ async function initApp() {
     () => {
       // Account updated callback
     },
-    () => {
-      const im = getIdleManager();
-      if (im) im.resetTimer();
-    }
+    () => {}
   );
 
-  // 8. Authenticate Session State
+  // 7. Ready State: Immediate Access to Cheque System
   currentSession = getCurrentSession();
-  if (currentSession) {
-    hideLoginOverlay();
-    updateHeaderUI(currentSession);
-    applyRolePermissions(currentSession);
-
-    const im = getIdleManager();
-    if (im) im.start();
-
-    if (currentSession.role === 'admin') {
-      switchView('dashboard');
-    } else {
-      switchView('new-cheque');
-    }
-  } else {
-    showLoginOverlay();
-  }
+  updateHeaderUI();
+  applyRolePermissions();
+  switchView('new-cheque');
 }
 
 // Kickstart on DOM Ready

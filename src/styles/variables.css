@@ -1,0 +1,63 @@
+/* ==============================================================================
+   CHEQUE MANAGER — DESIGN SYSTEM & STYLESHEET
+   Crafted with Emil Kowalski Motion Physics & Impeccable Design Standards
+   ============================================================================== */
+
+:root {
+  /* Colors: Obsidian Luxury Financial Palette */
+  --bg-app: #080C14;
+  --bg-surface: #0E1422;
+  --bg-surface-elevated: #141C2E;
+  --bg-surface-active: #1A243B;
+  
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-medium: rgba(255, 255, 255, 0.12);
+  --border-active: rgba(255, 255, 255, 0.22);
+
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-dim: #64748B;
+
+  /* Accents */
+  --accent-primary: #3B82F6;
+  --accent-primary-hover: #2563EB;
+  --accent-primary-active: #1D4ED8;
+  
+  --accent-emerald: #10B981;
+  --accent-emerald-bg: rgba(16, 185, 129, 0.12);
+
+  --accent-amber: #F59E0B;
+  --accent-amber-bg: rgba(245, 158, 11, 0.12);
+
+  --accent-rose: #EF4444;
+  --accent-rose-bg: rgba(239, 68, 68, 0.12);
+
+  --accent-indigo: #6366F1;
+
+  /* BDO Brand Specifics (On-Screen Reference Only) */
+  --bdo-blue: #002B49;
+  --bdo-yellow: #FFB81C;
+  --cheque-paper-bg: #EAF0F6;
+  --cheque-ink: #0F172A;
+
+  /* Motion & Spring Easing (Emil Kowalski Palette) */
+  --ease-spring-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring-gentle: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-out-quick: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  --shadow-cheque: 0 20px 40px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  /* Typography */
+  --font-sans: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Outfit', 'Plus Jakarta Sans', Arial, -apple-system, BlinkMacSystemFont, monospace;
+
+  /* Layout */
+  --header-height: 68px;
+  --sidebar-width: 260px;
+}
+

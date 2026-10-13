@@ -115,7 +115,7 @@ export function setupChequeIssuing(sessionGetter, accountGetter, onCommittedCall
   }
   if (formCrossBox) {
     formCrossBox.addEventListener('click', (e) => {
-      if (e.target.closest('.toggle-control')) return;
+      if (e.target.closest('.toggle-control') || e.target.closest('.cross-style-selector')) return;
       if (formToggleCross) {
         formToggleCross.checked = !formToggleCross.checked;
         syncCrossChequeState(formToggleCross.checked);
@@ -325,32 +325,14 @@ export function setupChequeIssuing(sessionGetter, accountGetter, onCommittedCall
   // Save Draft
   document.getElementById('btnSaveDraft')?.addEventListener('click', () => {
     if (!validateFormFields()) return;
-    const payeeName = inputPayee.value.trim().toUpperCase();
-    window.requestCrucialPasswordAuth(
-      'Authorize Save Draft',
-      `Save Cheque for "${payeeName}" as Draft?`,
-      () => {
-        commitChequeRecord('draft');
-      }
-    );
+    commitChequeRecord('draft');
   });
 
   // Authorize & Print Cheque
   document.getElementById('btnPrintCheque')?.addEventListener('click', () => {
     if (!validateFormFields()) return;
-    
-    const payeeName = inputPayee.value.trim().toUpperCase();
-    const amountVal = parseFloat(inputAmount.value.replace(/,/g, ''));
-    const formattedAmount = `₱${amountVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-
-    window.requestCrucialPasswordAuth(
-      'Authorize Cheque Issuance',
-      `Confirm issuing Cheque for "${payeeName}" in the amount of ${formattedAmount}.`,
-      () => {
-        const saved = commitChequeRecord('printed');
-        executePhysicalChequePrint(saved);
-      }
-    );
+    const saved = commitChequeRecord('printed');
+    executePhysicalChequePrint(saved);
   });
 
   updateChequeLivePreview();

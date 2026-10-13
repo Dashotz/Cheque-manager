@@ -2,6 +2,7 @@
   "name": "cheque-manager",
   "version": "1.0.0",
   "description": "Digital Cheque Printing and Management System for Philippine Banks",
+  "author": "Cheque Manager Team",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
@@ -24,7 +25,16 @@
       "output": "release"
     },
     "win": {
-      "target": "nsis"
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     },
     "files": [
       "dist/**/*",

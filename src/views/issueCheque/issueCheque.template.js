@@ -172,6 +172,11 @@ export const issueChequeTemplate = `
           Physical print output stamps <strong>only Date, Payee, and Amount</strong> onto your cheque leaf.
         </span>
         <span class="calibration-preview-tag" id="previewCalibrationOffsetTag">Offset: X 0.0mm / Y 0.0mm</span>
+        <span class="mobile-swipe-hint mobile-only">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Scroll to inspect cheque</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
       </div>
     </div>
 
@@ -187,29 +192,47 @@ export const issueChequeTemplate = `
 
       <form id="chequeForm" class="cheque-entry-form" autocomplete="off">
         
-        <!-- 1. DATE INPUT -->
-        <div class="form-group">
-          <div class="label-row">
-            <label for="inputDate" class="input-label">
-              <span class="label-badge">1</span>
-              <span>Cheque Date</span>
-            </label>
-            <div class="quick-date-buttons">
-              <button type="button" class="btn-micro" id="btnDateToday">Today</button>
-              <button type="button" class="btn-micro" id="btnDatePlus30">+30d (PDC)</button>
-              <button type="button" class="btn-micro" id="btnDatePlus60">+60d (PDC)</button>
+        <!-- ROW 1: DUAL FAST ENTRY (DATE + AMOUNT FIGURES) -->
+        <div class="form-row-dual">
+          <!-- 1. DATE INPUT -->
+          <div class="form-group">
+            <div class="label-row">
+              <label for="inputDate" class="input-label">
+                <span class="label-badge">1</span>
+                <span>Cheque Date</span>
+              </label>
+              <div class="quick-date-buttons">
+                <button type="button" class="btn-micro" id="btnDateToday">Today</button>
+                <button type="button" class="btn-micro" id="btnDatePlus30">+30d</button>
+                <button type="button" class="btn-micro" id="btnDatePlus60">+60d</button>
+              </div>
+            </div>
+            <div class="input-wrapper">
+              <input type="date" id="inputDate" class="input-field mono" required>
             </div>
           </div>
-          <div class="input-wrapper">
-            <input type="date" id="inputDate" class="input-field mono" required>
+
+          <!-- 2. AMOUNT INPUT -->
+          <div class="form-group">
+            <div class="label-row">
+              <label for="inputAmount" class="input-label">
+                <span class="label-badge">2</span>
+                <span>Amount in Figures (PHP)</span>
+              </label>
+              <span class="input-hint">Numeric</span>
+            </div>
+            <div class="input-wrapper input-with-prefix">
+              <span class="currency-prefix">₱</span>
+              <input type="text" id="inputAmount" class="input-field input-amount mono" placeholder="0.00" inputmode="decimal" required>
+            </div>
           </div>
         </div>
 
-        <!-- 2. PAYEE INPUT WITH AUTOCOMPLETE -->
+        <!-- 3. PAYEE INPUT WITH AUTOCOMPLETE -->
         <div class="form-group">
           <div class="label-row">
             <label for="inputPayee" class="input-label">
-              <span class="label-badge">2</span>
+              <span class="label-badge">3</span>
               <span>Pay to the Order of (Payee)</span>
             </label>
             <span class="input-hint">Clean format without ***</span>
@@ -243,21 +266,6 @@ export const issueChequeTemplate = `
               </svg>
               <span>No previous payees yet. As you enter payees (e.g. FRANCIS CRUZ), they will appear here as suggestions.</span>
             </div>
-          </div>
-        </div>
-
-        <!-- 3. AMOUNT INPUT -->
-        <div class="form-group">
-          <div class="label-row">
-            <label for="inputAmount" class="input-label">
-              <span class="label-badge">3</span>
-              <span>Amount in Figures (PHP)</span>
-            </label>
-            <span class="input-hint">Type numeric amount</span>
-          </div>
-          <div class="input-wrapper input-with-prefix">
-            <span class="currency-prefix">₱</span>
-            <input type="text" id="inputAmount" class="input-field input-amount mono" placeholder="0.00" inputmode="decimal" required>
           </div>
         </div>
 

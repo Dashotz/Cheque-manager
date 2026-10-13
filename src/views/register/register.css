@@ -1,0 +1,165 @@
+/* ==============================================================================
+   VIEW 3: CHEQUE REGISTER LEDGER & AUDIT TRAIL
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   VIEW 3: CHEQUE REGISTER / HISTORY
+   -------------------------------------------------------------------------- */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 260px;
+}
+.search-input-wrapper svg {
+  position: absolute;
+  left: 12px;
+  color: var(--text-dim);
+}
+.search-field {
+  width: 100%;
+  padding: 11px 14px 11px 38px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  color: var(--text-main);
+  font-size: 13.5px;
+}
+.search-field:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.status-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-surface);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+.status-tab {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.status-tab:hover {
+  color: var(--text-main);
+}
+.status-tab.active {
+  background: var(--bg-surface-elevated);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.table-card-container {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.responsive-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cheque-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.cheque-table th {
+  padding: 12px 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: var(--bg-surface-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.cheque-table td {
+  padding: 14px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-main);
+}
+.cheque-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Badges for Cheque Status */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.status-issued { background: rgba(59, 130, 246, 0.15); color: #60A5FA; }
+.status-printed { background: rgba(16, 185, 129, 0.15); color: #34D399; }
+.status-cleared { background: rgba(16, 185, 129, 0.25); color: #10B981; }
+.status-pdc { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
+.status-void { background: rgba(239, 68, 68, 0.15); color: #F87171; }
+.status-draft { background: rgba(148, 163, 184, 0.15); color: #94A3B8; }
+
+.table-action-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Mobile cards list (hidden on desktop) */
+.cheque-mobile-cards {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+.mobile-cheque-card {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Empty State */
+.empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.empty-state svg {
+  margin-bottom: 12px;
+  color: var(--text-dim);
+}
+.empty-state h3 {
+  font-size: 16px;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+

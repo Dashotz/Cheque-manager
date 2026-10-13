@@ -3,7 +3,7 @@
  * Lifecycle ledger table, status filtering, search querying, and CSV export.
  */
 
-import { getCheques, updateChequeStatus } from '../../services/storage.js';
+import { getCheques, updateChequeStatus, clearCheques } from '../../services/storage.js';
 import { showToast } from '../../components/toast/toast.js';
 import { executePhysicalChequePrint } from '../../print/printEngine.js';
 
@@ -34,19 +34,27 @@ export function setupRegister(navigator, sessionGetter, onStatusChanged) {
     navigateTo('new-cheque');
   });
 
+  document.getElementById('btnClearHistory')?.addEventListener('click', () => {
+    const all = getCheques();
+    if (all.length === 0) {
+      showToast('Cheque register is already empty', 'info');
+      return;
+    }
+    const confirmed = window.confirm(`Clear all ${all.length} cheque record(s) from the register ledger? This will reset the history to a clean state.`);
+    if (confirmed) {
+      clearCheques();
+      renderHistoryView();
+      if (onStatusChangeCallback) onStatusChangeCallback();
+      showToast('Cheque register history cleared', 'success');
+    }
+  });
+
   // Attach global action helpers for dynamically rendered action buttons
   window.reprintChequeRecord = function(id) {
     const chk = getCheques().find(c => c.id === id);
     if (chk) {
-      const fmt = (n) => '₱' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      window.requestCrucialPasswordAuth(
-        'Authorize Cheque Reprint',
-        `Reprint Cheque for "${chk.payee}" (${fmt(chk.amount)})?`,
-        () => {
-          executePhysicalChequePrint(chk);
-          showToast(`Cheque for "${chk.payee}" sent to printer`, 'info');
-        }
-      );
+      executePhysicalChequePrint(chk);
+      showToast(`Cheque for "${chk.payee}" sent to printer`, 'info');
     }
   };
 

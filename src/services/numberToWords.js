@@ -23,7 +23,7 @@ function convertGroup(n) {
     n %= 100;
   }
   if (n >= 20) {
-    str += TENS[Math.floor(n / 10)] + (n % 10 > 0 ? '-' + ONES[n % 10] : '');
+    str += TENS[Math.floor(n / 10)] + (n % 10 > 0 ? ' ' + ONES[n % 10] : '');
   } else if (n > 0) {
     str += ONES[n];
   }
@@ -98,7 +98,9 @@ export function testNumberToWords() {
     [150000.5, 'ONE HUNDRED FIFTY THOUSAND PESOS & 50/100 ONLY'],
     [1250.75, 'ONE THOUSAND TWO HUNDRED FIFTY PESOS & 75/100 ONLY'],
     [1, 'ONE PESO ONLY'],
-    [0.25, '25/100 PESOS ONLY']
+    [0.25, '25/100 PESOS ONLY'],
+    [25, 'TWENTY FIVE PESOS ONLY'],
+    [99.99, 'NINETY NINE PESOS & 99/100 ONLY']
   ];
 
   for (const [val, expected] of tests) {

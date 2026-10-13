@@ -1,0 +1,148 @@
+/* ==============================================================================
+   VIEW 4: PRINTER FEEDER & OPTICAL CALIBRATION CONSOLE
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   VIEW 4: CALIBRATION CONSOLE
+   -------------------------------------------------------------------------- */
+.calibration-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.calib-controls-card, .calib-visual-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 26px;
+}
+
+.calib-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+.calib-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.calib-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.nudge-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-nudge {
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  color: var(--text-main);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-nudge:hover {
+  background: var(--accent-primary);
+  color: #fff;
+}
+.micro-hint {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.feed-tray-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.tray-option input {
+  display: none;
+}
+.tray-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tray-option input:checked + .tray-card {
+  border-color: var(--accent-primary);
+  background: rgba(59, 130, 246, 0.1);
+}
+.tray-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.tray-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.visualizer-wrapper {
+  background: #05070B;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.calib-test-stage {
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  background: #111827;
+  border: 1px dashed #374151;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+}
+.calib-mock-leaf {
+  position: absolute;
+  inset: 0;
+}
+.calib-marker {
+  position: absolute;
+  padding: 3px 6px;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid var(--accent-primary);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #93C5FD;
+}
+.marker-date { top: 12%; right: 4%; }
+.marker-payee { top: 32%; left: 16%; }
+.marker-words { top: 48%; left: 12%; }
+.marker-amount { top: 32%; right: 5%; }
+
+.calib-tip-box {
+  background: var(--bg-surface-elevated);
+  border-left: 3px solid var(--accent-primary);
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.calib-tip-box ol {
+  margin-left: 18px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+

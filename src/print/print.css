@@ -1,0 +1,188 @@
+/* ==============================================================================
+   PHYSICAL CHEQUE LEAF & TEST CARRIER SHEET PRINT ENGINE
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   PRINT CONTAINER SCREEN ISOLATION
+   Strictly hidden and removed from layout during normal screen browsing
+   -------------------------------------------------------------------------- */
+#printContainer,
+.print-container-layer {
+  display: none !important;
+  visibility: hidden !important;
+  position: absolute !important;
+  left: -99999px !important;
+  top: -99999px !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   PHYSICAL PRINT STYLESHEET (@media print)
+   Supports Short Bond Paper Carrier Sheet (8.5" x 11" Portrait - Canon/Desktop Inkjets)
+   and Direct Cheque Feed (8.0" x 3.0" Landscape).
+   Cheque Leaf: 8.0" x 3.0" (203.2mm x 76.2mm) placed flush Top-Left.
+   -------------------------------------------------------------------------- */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0;
+  }
+
+  html, body {
+    width: 8.5in !important;
+    height: 11in !important;
+    background: transparent !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Direct 8" x 3" mode override */
+  body.print-mode-direct {
+    width: 8in !important;
+    height: 3in !important;
+  }
+  body.print-mode-direct #printContainer,
+  body.print-mode-direct .print-container-layer {
+    width: 8in !important;
+    height: 3in !important;
+  }
+
+  /* Hide entire application shell and screen guides */
+  .app-layout,
+  .app-header,
+  .app-sidebar,
+  .view-header,
+  .cheque-form-card,
+  .card-header-bar,
+  .preview-helper-bar,
+  .cheque-stage-wrapper,
+  .cheque-bg-layer,
+  .modal-overlay,
+  .lock-screen-overlay,
+  .toast-stack {
+    display: none !important;
+  }
+
+  /* Exclusively display the print container layer */
+  #printContainer,
+  .print-container-layer {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 8.5in !important;
+    height: 11in !important;
+    overflow: visible !important;
+    background: transparent !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    pointer-events: auto !important;
+  }
+
+  .physical-print-leaf {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8.0in; /* 203.2mm */
+    height: 3.0in; /* 76.2mm */
+    background: transparent;
+    overflow: visible;
+  }
+
+  /* The 4 physical print fields with millimetric positioning */
+  .phys-field {
+    position: absolute;
+    color: #000000 !important;
+    font-weight: 700;
+  }
+
+  .phys-date-container {
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    font-weight: 700;
+    line-height: 1 !important;
+    overflow: visible !important;
+  }
+
+  .phys-digit {
+    display: inline-block;
+    width: 4.85mm;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    font-weight: 700;
+  }
+
+  .phys-date-gap {
+    display: inline-block;
+    width: 2.25mm;
+  }
+
+  .phys-date {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    letter-spacing: 1.3mm;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+    overflow: visible !important;
+    line-height: 1 !important;
+  }
+
+  .phys-payee {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .phys-words {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.15;
+    max-width: 145mm;
+  }
+
+  .phys-figures {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12pt;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .phys-cross-container {
+    position: absolute;
+    width: 35mm;
+    height: 35mm;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Test alignment sheet styles */
+  .test-sheet-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8.5in;
+    height: 11in;
+    background: #fff;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+  }
+}

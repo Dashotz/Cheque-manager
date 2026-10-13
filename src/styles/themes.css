@@ -1,0 +1,244 @@
+/* ==============================================================================
+   LIGHT THEME VARIABLES & OVERRIDES
+   Executive Banking Crisp White & Slate Palette
+   ============================================================================== */
+
+body.theme-light {
+  --bg-app: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F1F5F9;
+  --bg-surface-active: #E2E8F0;
+
+  --border-subtle: #E2E8F0;
+  --border-medium: #CBD5E1;
+  --border-active: #94A3B8;
+
+  --text-main: #0F172A;
+  --text-muted: #475569;
+  --text-dim: #64748B;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+  --shadow-cheque: 0 20px 40px -10px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Light Mode Overrides */
+body.theme-light .app-header {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+body.theme-light .app-sidebar {
+  background: #FFFFFF;
+  border-right: 1px solid var(--border-subtle);
+}
+
+body.theme-light .main-viewport {
+  background: var(--bg-app);
+}
+
+body.theme-light .input-field,
+body.theme-light .input-textarea {
+  background: #FFFFFF;
+  border-color: var(--border-medium);
+  color: #0F172A;
+}
+
+body.theme-light .input-field:focus,
+body.theme-light .input-textarea:focus {
+  background: #FFFFFF;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+body.theme-light .btn-outline {
+  background: #FFFFFF;
+  border-color: var(--border-medium);
+  color: var(--text-main);
+}
+body.theme-light .btn-outline:hover {
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-active);
+}
+
+body.theme-light .btn-ghost {
+  color: var(--text-muted);
+}
+body.theme-light .btn-ghost:hover {
+  background: var(--bg-surface-elevated);
+  color: var(--text-main);
+}
+
+body.theme-light .cheque-preview-card,
+body.theme-light .cheque-form-card,
+body.theme-light .stat-card,
+body.theme-light .dash-card,
+body.theme-light .table-card-container,
+body.theme-light .calib-controls-card,
+body.theme-light .settings-card {
+  background: #FFFFFF;
+  border-color: var(--border-subtle);
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.03);
+}
+
+body.theme-light .cheque-stage-wrapper {
+  background: linear-gradient(145deg, #F1F5F9 0%, #E2E8F0 100%);
+  border: 1px solid #CBD5E1;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+body.theme-light .cheque-canvas {
+  box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light .preview-helper-bar {
+  color: var(--text-muted);
+}
+
+body.theme-light .calibration-preview-tag {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #334155;
+}
+
+body.theme-light .visualizer-wrapper {
+  background: linear-gradient(145deg, #F1F5F9 0%, #E2E8F0 100%);
+  border: 1px solid #CBD5E1;
+}
+
+body.theme-light .calib-test-stage {
+  background: #FFFFFF;
+  border: 1.5px dashed #CBD5E1;
+}
+
+body.theme-light .calib-marker {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: #2563EB;
+  color: #1D4ED8;
+}
+
+body.theme-light .nav-item {
+  color: var(--text-muted);
+}
+body.theme-light .nav-item:hover {
+  background: var(--bg-surface-elevated);
+  color: var(--text-main);
+}
+body.theme-light .nav-item.active {
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--accent-primary);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+body.theme-light .cheque-table thead tr {
+  background: #F8FAFC;
+  border-bottom: 1px solid var(--border-subtle);
+}
+body.theme-light .cheque-table thead th {
+  color: var(--text-dim);
+}
+body.theme-light .cheque-table tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+}
+body.theme-light .cheque-table tbody tr:hover {
+  background: #F8FAFC;
+}
+
+body.theme-light .modal-tactile {
+  background: #FFFFFF;
+  border-color: var(--border-medium);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.25);
+}
+
+body.theme-light .search-input-wrapper {
+  background: #FFFFFF;
+  border-color: var(--border-medium);
+}
+
+body.theme-light .status-tab {
+  color: var(--text-muted);
+}
+body.theme-light .status-tab:hover {
+  color: var(--text-main);
+}
+body.theme-light .status-tab.active {
+  background: #FFFFFF;
+  color: var(--text-main);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+body.theme-light .payee-history-header .history-label-title {
+  color: #1E3A8A;
+}
+
+body.theme-light .payee-chip-pill {
+  background: #F1F5F9;
+  border-color: var(--border-medium);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+body.theme-light .payee-chip-pill:hover {
+  background: #E2E8F0;
+  border-color: #94A3B8;
+}
+
+body.theme-light .payee-chip-text {
+  color: #334155;
+}
+
+body.theme-light .payee-chip-pill:hover .payee-chip-text {
+  color: #0F172A;
+}
+
+body.theme-light .payee-chip-remove {
+  color: #94A3B8;
+}
+
+body.theme-light .payee-chip-remove:hover {
+  color: #DC2626;
+  background: #FEE2E2;
+}
+
+body.theme-light .payee-history-empty {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+  color: #64748B;
+}
+
+body.theme-light .account-selector-pill,
+body.theme-light .user-pill {
+  background: #F1F5F9;
+  border-color: var(--border-medium);
+}
+
+body.theme-light .recent-item {
+  border-bottom: 1px solid var(--border-subtle);
+}
+body.theme-light .recent-item:hover {
+  background: #F8FAFC;
+}
+
+/* Theme Toggle Button & Icon Rules */
+.btn-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-spring-gentle);
+}
+
+body.theme-light .theme-icon-sun {
+  display: none !important;
+}
+body.theme-light .theme-icon-moon {
+  display: inline-block !important;
+}
+
+body:not(.theme-light) .theme-icon-sun {
+  display: inline-block !important;
+}
+body:not(.theme-light) .theme-icon-moon {
+  display: none !important;
+}

@@ -1,83 +1,25 @@
 /**
- * Settings & Security View Template
- * Security policies & auto-lock, bank account details, user management, and audit logs
+ * Settings View Template
+ * Bank account details and audit logs
  */
 
 export const settingsTemplate = `
 <section class="view-panel" id="viewSettings">
   <div class="view-header">
     <div>
-      <h1 class="view-title">Settings & System Security</h1>
-      <p class="view-desc">Configure security vault policies, user accounts, bank account presets, and view audit trail.</p>
+      <h1 class="view-title">Settings & System Preferences</h1>
+      <p class="view-desc">Configure bank account details and inspect the complete audit trail.</p>
     </div>
   </div>
 
   <div class="settings-tabs-container">
     <div class="settings-nav-tabs">
-      <button class="settings-tab active" data-tab="tabSecurity">Security & Auto-Lock</button>
-      <button class="settings-tab" data-tab="tabAccounts">Bank Account Details</button>
-      <button class="settings-tab" data-tab="tabUsers">User Accounts</button>
+      <button class="settings-tab active" data-tab="tabAccounts">Bank Account Details</button>
       <button class="settings-tab" data-tab="tabAudit">Audit Trail Logs</button>
     </div>
 
-    <!-- TAB 1: SECURITY & AUTO-LOCK -->
-    <div class="settings-tab-pane active" id="tabSecurity">
-      <div class="settings-card">
-        <h3 class="settings-heading">Inactivity Auto-Lock Timer</h3>
-        <p class="settings-subtext">Locks the interface when the workstation is left unattended to protect financial data.</p>
-        
-        <form id="formSecuritySettings">
-          <div class="form-group">
-            <label class="toggle-control toggle-large">
-              <input type="checkbox" id="settingDisableAutoLock">
-              <span class="toggle-slider"></span>
-              <div>
-                <strong>Disable Inactivity Timer Completely</strong>
-                <div class="text-muted">Keep application unlocked continuously during busy work shifts (Admin privilege)</div>
-              </div>
-            </label>
-          </div>
-
-          <div class="form-group" id="groupLockDuration">
-            <label for="settingLockMinutes" class="input-label">Auto-Lock Duration (When Enabled)</label>
-            <select id="settingLockMinutes" class="input-field select-field">
-              <option value="1">1 Minute of Inactivity</option>
-              <option value="3">3 Minutes of Inactivity</option>
-              <option value="5" selected>5 Minutes of Inactivity (Recommended)</option>
-              <option value="15">15 Minutes of Inactivity</option>
-              <option value="30">30 Minutes of Inactivity</option>
-            </select>
-          </div>
-
-          <div class="divider-line"></div>
-
-          <h3 class="settings-heading">Crucial Action Password Gates</h3>
-          <p class="settings-subtext">Require operator password before executing financial modifications.</p>
-
-          <div class="checkbox-group">
-            <label class="checkbox-control">
-              <input type="checkbox" id="settingGateIssuance" checked disabled>
-              <span>Require password to issue & print a new cheque (Enforced)</span>
-            </label>
-            <label class="checkbox-control">
-              <input type="checkbox" id="settingGateEdit" checked disabled>
-              <span>Require password to edit an existing cheque (Enforced)</span>
-            </label>
-            <label class="checkbox-control">
-              <input type="checkbox" id="settingGateVoid" checked disabled>
-              <span>Require password to void / cancel a cheque (Enforced)</span>
-            </label>
-          </div>
-
-          <div class="mt-4">
-            <button type="submit" class="btn-tactile btn-primary btn-sm">Save Security Policies</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- TAB 2: BANK ACCOUNT DETAILS -->
-    <div class="settings-tab-pane" id="tabAccounts">
+    <!-- TAB 1: BANK ACCOUNT DETAILS -->
+    <div class="settings-tab-pane active" id="tabAccounts">
       <div class="settings-card">
         <h3 class="settings-heading">Active Bank Account Configuration</h3>
         <p class="settings-subtext">Details displayed on screen for visual cheque alignment reference.</p>
@@ -113,45 +55,25 @@ export const settingsTemplate = `
           <button type="submit" class="btn-tactile btn-primary btn-sm">Save Account Details</button>
         </form>
       </div>
-    </div>
 
-    <!-- TAB 3: USER ACCOUNTS -->
-    <div class="settings-tab-pane" id="tabUsers">
-      <div class="settings-card">
-        <div class="card-header-bar mb-3">
-          <div>
-            <h3 class="settings-heading">Operator Accounts</h3>
-            <p class="settings-subtext">Manage accounts authorized to issue and print cheques.</p>
-          </div>
-          <button type="button" class="btn-tactile btn-outline btn-sm" id="btnOpenNewUserModal">+ Add Operator</button>
-        </div>
-
-        <div class="user-list-table-wrap">
-          <table class="user-table">
-            <thead>
-              <tr>
-                <th>Username</th>
-                <th>Full Name</th>
-                <th>Role</th>
-                <th>Created</th>
-                <th class="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="userTableBody">
-              <!-- Populated dynamically -->
-            </tbody>
-          </table>
-        </div>
+      <!-- DATABASE MAINTENANCE CARD -->
+      <div class="settings-card" style="margin-top: 18px; border-color: rgba(239, 68, 68, 0.25);">
+        <h3 class="settings-heading" style="color: #EF4444;">Database & Storage Maintenance</h3>
+        <p class="settings-subtext">Purge all local transaction history, payee autocomplete suggestions, and audit logs to reset system state.</p>
+        <button type="button" id="btnPurgeDatabase" class="btn-tactile btn-danger btn-sm" style="background: rgba(239, 68, 68, 0.12); border: 1px solid #EF4444; color: #EF4444; font-weight: 600;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          Clear All Database Records
+        </button>
       </div>
     </div>
 
-    <!-- TAB 4: AUDIT TRAIL LOGS -->
+    <!-- TAB 2: AUDIT TRAIL LOGS -->
     <div class="settings-tab-pane" id="tabAudit">
       <div class="settings-card">
         <div class="card-header-bar mb-3">
           <div>
-            <h3 class="settings-heading">Tamper-Evident Audit Trail</h3>
-            <p class="settings-subtext">Chronological log of every issuance, reprint, edit, and void.</p>
+            <h3 class="settings-heading">Audit Trail History</h3>
+            <p class="settings-subtext">Chronological log of every cheque issuance, status change, and calibration update.</p>
           </div>
           <button type="button" class="btn-tactile btn-outline btn-sm" id="btnExportAuditLog">Export Audit Log</button>
         </div>
@@ -165,3 +87,4 @@ export const settingsTemplate = `
   </div>
 </section>
 `;
+

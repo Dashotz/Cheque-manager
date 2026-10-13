@@ -1,0 +1,544 @@
+/* ==============================================================================
+   RESPONSIVE DESIGN SYSTEM & MOBILE DRAWER BREAKPOINTS
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE DESIGN SYSTEM & MEDIA QUERIES (Desktop -> Tablet -> Mobile)
+   -------------------------------------------------------------------------- */
+.mobile-only { display: none !important; }
+
+/* Backdrop overlay for mobile sidebar drawer */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 15, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 89;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.sidebar-backdrop.active {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Scroll hint pill for mobile cheque leaf inspection */
+.mobile-swipe-hint {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+
+/* Laptops & Standard Desktops (<= 1366px) */
+@media (max-width: 1366px) {
+  :root {
+    --sidebar-width: 220px;
+  }
+  .main-viewport {
+    padding: 20px 24px;
+  }
+  .issuing-grid {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Tablets & Smaller Laptops (<= 1024px) */
+@media (max-width: 1024px) {
+  .issuing-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .dash-columns {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .calibration-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .cheque-preview-card, .cheque-form-card {
+    padding: 18px;
+  }
+}
+
+/* Mobile & Touch Devices (<= 768px) */
+@media (max-width: 768px) {
+  .mobile-only { display: inline-flex !important; }
+  .hide-mobile { display: none !important; }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* App Header Mobile */
+  .app-header {
+    padding: 0 14px;
+    height: 56px;
+  }
+  .header-left {
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .brand-badge svg {
+    width: 18px;
+    height: 18px;
+  }
+  .brand-title {
+    font-size: 14.5px;
+  }
+  .brand-subtitle {
+    display: none;
+  }
+  #mobileNavToggle {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 7px;
+  }
+
+  /* Sidebar Drawer */
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 85vw;
+    height: 100vh;
+    z-index: 95;
+    transform: translateX(-100%);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 20px 14px;
+  }
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-top {
+    gap: 12px;
+  }
+  .nav-item {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  /* Main Viewport Mobile */
+  .main-viewport {
+    padding: 14px 12px 32px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Common View Header */
+  .view-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .view-title {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .view-desc {
+    font-size: 12.5px;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .view-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .view-actions .btn-tactile {
+    flex: 1 1 auto;
+    min-height: 38px;
+    font-size: 12.5px;
+    justify-content: center;
+  }
+
+  /* ----------------- VIEW 1: ISSUE CHEQUE MOBILE ----------------- */
+  .issuing-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  .cheque-preview-card, .cheque-form-card {
+    padding: 14px;
+    border-radius: 12px;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  /* Cheque Leaf Preview Stage: Smooth Touch-Scrollable Container */
+  .cheque-stage-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 10px;
+    justify-content: flex-start;
+    border-radius: 10px;
+    scrollbar-width: thin;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .cheque-canvas {
+    min-width: 580px;
+    flex-shrink: 0;
+    margin: 0 auto;
+  }
+  .card-header-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .preview-helper-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 10px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .mobile-swipe-hint {
+    display: inline-flex !important;
+  }
+
+  /* Cheque Entry Form Mobile */
+  .form-row-dual {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .label-row {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .quick-date-buttons {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .quick-date-buttons .btn-micro {
+    padding: 5px 9px;
+    font-size: 11px;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .input-field, .input-textarea {
+    font-size: 16px !important; /* Prevents auto-zoom in mobile browsers */
+  }
+  .input-amount {
+    font-size: 20px !important;
+  }
+  .quick-payee-chips {
+    gap: 6px;
+  }
+  .payee-chip-text {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .payee-chip-remove {
+    padding: 6px 8px;
+  }
+
+  /* Cross Cheque Card */
+  .cross-cheque-card {
+    padding: 12px;
+    gap: 10px;
+  }
+  .cross-card-heading {
+    gap: 6px;
+  }
+  .cross-card-description {
+    font-size: 11px;
+  }
+  .cross-style-selector {
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  .cross-style-pill {
+    width: 100%;
+    justify-content: center;
+    padding: 7px 12px;
+  }
+
+  /* Submit Actions Mobile */
+  .form-actions-bar {
+    flex-direction: column-reverse;
+    gap: 10px;
+    width: 100%;
+    margin-top: 14px;
+  }
+  .form-actions-bar .btn-tactile {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+    justify-content: center;
+  }
+  .form-actions-bar .btn-primary {
+    min-height: 48px;
+    font-weight: 700;
+  }
+
+  /* ----------------- VIEW 2: DASHBOARD MOBILE ----------------- */
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    padding: 14px;
+    gap: 14px;
+    align-items: center;
+  }
+  .stat-icon-wrap {
+    width: 42px;
+    height: 42px;
+  }
+  .stat-value {
+    font-size: clamp(18px, 5.5vw, 22px);
+  }
+  .dash-card {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+  .dash-card-header {
+    margin-bottom: 12px;
+  }
+  .recent-item {
+    padding: 12px 14px;
+  }
+  .recent-payee {
+    font-size: 13px;
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recent-amount {
+    font-size: 13.5px;
+  }
+
+  /* ----------------- VIEW 3: CHEQUE REGISTER MOBILE ----------------- */
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .search-input-wrapper {
+    width: 100%;
+    min-width: 0;
+  }
+  .status-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    gap: 4px;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+  .status-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .status-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .responsive-table-wrap {
+    display: none;
+  }
+  .cheque-mobile-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+  .mobile-cheque-card {
+    padding: 14px;
+    border-radius: 10px;
+    gap: 9px;
+  }
+  .mobile-cheque-card .btn-micro {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 32px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* ----------------- VIEW 4: CALIBRATION MOBILE ----------------- */
+  .calib-controls-card, .calib-visual-card {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+  .calib-fields-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .nudge-control {
+    gap: 8px;
+  }
+  .btn-nudge {
+    padding: 9px 14px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .nudge-control .input-field {
+    min-height: 40px;
+  }
+  .tray-card {
+    padding: 12px 14px;
+  }
+  .tray-title {
+    font-size: 13px;
+  }
+  .visualizer-wrapper {
+    padding: 10px;
+    overflow-x: auto;
+  }
+  .calib-test-stage {
+    min-width: 290px;
+  }
+
+  /* ----------------- VIEW 5: SETTINGS MOBILE ----------------- */
+  .settings-nav-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 8px;
+    width: 100%;
+  }
+  .settings-nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .settings-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+  .settings-card {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .settings-card .card-header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  #btnExportAuditLog {
+    width: 100%;
+    justify-content: center;
+    min-height: 38px;
+  }
+  .audit-log-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px;
+  }
+
+  /* ----------------- MODALS & TOASTS MOBILE ----------------- */
+  .modal-overlay {
+    padding: 14px;
+  }
+  .modal-tactile {
+    padding: 20px 16px;
+    border-radius: 14px;
+    max-width: 100%;
+  }
+  .modal-header {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-badge-warn {
+    width: 36px;
+    height: 36px;
+  }
+  .modal-title {
+    font-size: 16px;
+  }
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+    width: 100%;
+    margin-top: 14px;
+  }
+  .modal-actions .btn-tactile {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  .toast-stack {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: auto;
+    max-width: none;
+  }
+  .toast-item {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: 12.5px;
+    padding: 11px 14px;
+  }
+}
+
+/* Extra Small Phones (<= 380px) */
+@media (max-width: 380px) {
+  .main-viewport {
+    padding: 10px 8px 24px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+  }
+  .view-title {
+    font-size: 18px;
+  }
+  .cheque-preview-card, .cheque-form-card, .stat-card, .dash-card, .settings-card, .calib-controls-card {
+    padding: 12px 10px;
+  }
+}
+
