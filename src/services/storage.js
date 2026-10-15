@@ -51,16 +51,16 @@ const DEFAULT_CALIBRATION = {
   paperMode: 'carrier-short-bond', // 'carrier-short-bond' (8.5" x 11" Portrait, Flush Top-Left) or 'direct-cheque' (8" x 3" Landscape)
   feedOrientation: 'carrier-short-bond',
   fields: {
-    // Exact positions in millimeters measured from real BDO Cheque
-    // Date: X=156.62mm, Y=-1.2mm (shifted 0.5 in / 12.7 mm to top)
-    // Payee: X=29.0mm, Y=5.8mm (shifted 0.5 in / 12.7 mm to top)
-    // Amount Figures: X=152.0mm, Y=7.8mm (shifted 0.5 in / 12.7 mm to top)
-    // Amount Words: X=28.0mm, Y=13.5mm (shifted 0.5 in / 12.7 mm to top)
-    date: { xMm: 156.62, yMm: -1.2, fontSizePt: 10.5 },
-    payee: { xMm: 29.0, yMm: 5.8, fontSizePt: 11.5 },
-    amountWords: { xMm: 28.0, yMm: 13.5, fontSizePt: 9.5 },
-    amountFigures: { xMm: 152.0, yMm: 7.8, fontSizePt: 12.0 },
-    crossCheque: { xMm: 0.0, yMm: 0.0, angleDeg: -45 }
+    // Date: X=154.8mm (MM & DD moved 0.2mm left), Y=1.0mm (MM, DD, YYYY moved 0.2mm down), 9.5pt font
+    // Payee: X=34.0mm (clear of ORDER OF), Y=7.8mm (sits cleanly on line, 13.0pt bold font)
+    // Amount Figures: X=153.5mm, Y=6.5mm (centered in white amount box, 13.5pt bold font)
+    // Amount Words: X=28.0mm, Y=15.0mm (sits cleanly above PESOS line, single line nowrap, 9.6pt font)
+    // Cross Cheque: X=6.0mm, Y=-12.0mm (slashes across ACCOUNT No. 002288002758, clear of payee)
+    date: { xMm: 154.8, yMm: 1.0, fontSizePt: 9.5 },
+    payee: { xMm: 34.0, yMm: 7.8, fontSizePt: 13.0 },
+    amountWords: { xMm: 28.0, yMm: 15.0, fontSizePt: 9.6 },
+    amountFigures: { xMm: 153.5, yMm: 6.5, fontSizePt: 13.5 },
+    crossCheque: { xMm: 6.0, yMm: -12.0, angleDeg: -45 }
   }
 };
 
@@ -267,26 +267,26 @@ export function getCalibration() {
     }
     // Migrate to precise BDO scan positions if previous values were from old defaults
     if (!calib.version || calib.version < 8) {
-      calib.fields.date = { xMm: 156.62, yMm: -1.2, fontSizePt: 10.5 };
-      calib.fields.payee = { xMm: 29.0, yMm: 5.8, fontSizePt: 11.5 };
-      calib.fields.amountWords = { xMm: 28.0, yMm: 13.5, fontSizePt: 9.5 };
-      calib.fields.amountFigures = { xMm: 152.0, yMm: 7.8, fontSizePt: 12.0 };
-      calib.fields.crossCheque = { xMm: 0.0, yMm: 0.0, angleDeg: -45 };
+      calib.fields.date = { xMm: 154.8, yMm: 1.0, fontSizePt: 9.5 };
+      calib.fields.payee = { xMm: 34.0, yMm: 7.8, fontSizePt: 13.0 };
+      calib.fields.amountWords = { xMm: 28.0, yMm: 15.0, fontSizePt: 9.6 };
+      calib.fields.amountFigures = { xMm: 153.5, yMm: 6.5, fontSizePt: 13.5 };
+      calib.fields.crossCheque = { xMm: 6.0, yMm: -12.0, angleDeg: -45 };
       calib.paperMode = 'carrier-short-bond';
-      calib.version = 9;
+      calib.version = 26;
       updated = true;
-    } else if (calib.version < 9) {
-      // Shift date, amount in figures and words, and payee 0.5 inch (12.7 mm) to top
-      const d = calib.fields.date || {};
-      const p = calib.fields.payee || {};
-      const af = calib.fields.amountFigures || {};
-      const aw = calib.fields.amountWords || {};
-
-      calib.fields.date = { ...d, yMm: Number(((d.yMm ?? 11.5) - 12.7).toFixed(2)) };
-      calib.fields.payee = { ...p, yMm: Number(((p.yMm ?? 18.5) - 12.7).toFixed(2)) };
-      calib.fields.amountFigures = { ...af, yMm: Number(((af.yMm ?? 20.5) - 12.7).toFixed(2)) };
-      calib.fields.amountWords = { ...aw, yMm: Number(((aw.yMm ?? 26.2) - 12.7).toFixed(2)) };
-      calib.version = 9;
+    } else if (calib.version < 26) {
+      // Version 26:
+      // Date MM & DD moved 0.2mm left (X: 154.8mm), MM, DD, YYYY moved 0.2mm down (Y: 1.0mm)
+      // Amount in words strictly single-line nowrap 9.6pt (X: 28.0mm, Y: 15.0mm)
+      // Cross cheque hits ACCOUNT No. (X: 6.0mm, Y: -12.0mm)
+      // Payee 13.0pt semi-bold (X: 34.0mm, Y: 7.8mm), Figures 13.5pt (X: 153.5mm, Y: 6.5mm)
+      calib.fields.date = { ...(calib.fields.date || {}), xMm: 154.8, yMm: 1.0, fontSizePt: 9.5 };
+      calib.fields.payee = { ...(calib.fields.payee || {}), xMm: 34.0, yMm: 7.8, fontSizePt: 13.0 };
+      calib.fields.amountWords = { ...(calib.fields.amountWords || {}), xMm: 28.0, yMm: 15.0, fontSizePt: 9.6 };
+      calib.fields.amountFigures = { ...(calib.fields.amountFigures || {}), xMm: 153.5, yMm: 6.5, fontSizePt: 13.5 };
+      calib.fields.crossCheque = { ...(calib.fields.crossCheque || {}), xMm: 6.0, yMm: -12.0, angleDeg: -45 };
+      calib.version = 26;
       updated = true;
     }
     if (updated) {

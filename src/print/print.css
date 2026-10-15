@@ -21,17 +21,25 @@
 }
 
 /* --------------------------------------------------------------------------
-   PHYSICAL PRINT STYLESHEET (@media print)
-   Supports Short Bond Paper Carrier Sheet (8.5" x 11" Portrait - Canon/Desktop Inkjets)
-   and Direct Cheque Feed (8.0" x 3.0" Landscape).
-   Cheque Leaf: 8.0" x 3.0" (203.2mm x 76.2mm) placed flush Top-Left.
+   PHYSICAL PRINT STYLESHEET
+   Root @page rules force 0mm margins, which automatically suppresses browser
+   headers/footers (URL, page title, and timestamps) across Chrome, Edge, and WebKit.
    -------------------------------------------------------------------------- */
-@media print {
-  @page {
-    size: letter portrait;
-    margin: 0;
-  }
+@page {
+  size: letter portrait;
+  margin: 0mm !important;
+}
+@page :left {
+  margin: 0mm !important;
+}
+@page :right {
+  margin: 0mm !important;
+}
+@page :first {
+  margin: 0mm !important;
+}
 
+@media print {
   html, body {
     width: 8.5in !important;
     height: 11in !important;
@@ -109,9 +117,9 @@
     align-items: center !important;
     white-space: nowrap !important;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
-    font-weight: 700;
-    line-height: 1 !important;
+    font-size: 9.5pt;
+    font-weight: 800;
+    line-height: normal !important;
     overflow: visible !important;
   }
 
@@ -120,8 +128,10 @@
     width: 4.85mm;
     text-align: center;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
-    font-weight: 700;
+    font-size: 9.5pt;
+    font-weight: 800;
+    line-height: normal !important;
+    overflow: visible !important;
   }
 
   .phys-date-gap {
@@ -129,9 +139,14 @@
     width: 2.25mm;
   }
 
+  .phys-date-gap-year {
+    width: 2.75mm;
+  }
+
   .phys-date {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
+    font-size: 11.5pt;
+    font-weight: 800;
     letter-spacing: 1.3mm;
     white-space: nowrap !important;
     word-break: keep-all !important;
@@ -144,24 +159,28 @@
 
   .phys-payee {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 11.5pt;
-    font-weight: 700;
+    font-size: 13.0pt;
+    font-weight: 600 !important;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
   .phys-words {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 9.5pt;
+    font-size: 9.8pt;
     font-weight: 700;
     text-transform: uppercase;
-    line-height: 1.15;
-    max-width: 145mm;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    max-width: 175mm !important;
+    line-height: 1 !important;
+    overflow: visible !important;
+    display: inline-block !important;
   }
 
   .phys-figures {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 12pt;
+    font-size: 13.5pt;
     font-weight: 800;
     white-space: nowrap;
   }

@@ -83,12 +83,13 @@ export const calibrationTemplate = `
         </div>
       </div>
       <div class="calib-tip-box">
-        <strong>How to align with Canon & Desktop Printers (Short Bond Paper):</strong>
+        <strong>How to align with Epson (L121, L3210) & Desktop Printers (Short Bond Paper):</strong>
         <ol>
           <li>Click <em>Print Test Sheet</em> to print the alignment template onto blank Short Bond Paper (8.5" × 11").</li>
-          <li>Hold your physical blank BDO cheque over the printed top-left box against a bright window to verify alignment.</li>
-          <li>Attach your cheque flush to the top-left corner of a fresh Short Bond Paper using light tape and feed portrait into your Canon printer.</li>
-          <li>If print marks are slightly shifted, adjust the X / Y offset numbers above and click <em>Save Calibration</em>.</li>
+          <li>Hold your physical blank BDO cheque over the printed top-left box against a bright window or light to verify alignment.</li>
+          <li>Attach your cheque flush to the top-left corner of a fresh Short Bond Paper using light removable tape and feed portrait into the rear paper tray (top edge first, snugly against the edge guide).</li>
+          <li>In Chrome/Edge print window, set Paper: <strong>Letter</strong>, Margins: <strong>None</strong>, Scale: <strong>100% (Actual Size)</strong>.</li>
+          <li>If print marks need fine-tuning, adjust the X / Y offset numbers above and click <em>Save Calibration</em>.</li>
         </ol>
       </div>
     </div>
