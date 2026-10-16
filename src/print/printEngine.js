@@ -65,12 +65,12 @@ export function executePhysicalChequePrint(cheque) {
   const offY = Number(calib.offsetYmm) || 0;
   const fields = calib.fields;
 
-  // 1. Date Field (Top Right: MM & DD shifted 0.2mm left, MM/DD/YYYY shifted 0.2mm down, YYYY horizontal fixed)
+  // 1. Date Field (Top Right: Centered in boxes, Y lifted 0.9mm UP, YYYY horizontal fixed)
   const [y, m, d] = (cheque.date || '').split('-');
   const dateEl = document.createElement('div');
   dateEl.className = 'phys-field phys-date-container';
-  const datePosX = (fields.date?.xMm ?? 154.8) + offX;
-  const datePosY = (fields.date?.yMm ?? 1.0) + offY;
+  const datePosX = (fields.date?.xMm ?? 155.2) + offX;
+  const datePosY = (fields.date?.yMm ?? 0.1) + offY;
   dateEl.style.left = `${datePosX}mm`;
   dateEl.style.top = `${datePosY}mm`;
   dateEl.style.fontSize = `${fields.date?.fontSizePt || 9.5}pt`;
@@ -241,7 +241,7 @@ export function executeTestSheetPrint() {
         <span style="font-size: 5.5pt; color: #888;">[MM - DD - YYYY]</span>
       </div>
       <!-- Test Date text at exact calibrated position -->
-      <div class="phys-field phys-date-container" style="left: ${(fields.date?.xMm ?? 154.8) + offX}mm; top: ${(fields.date?.yMm ?? 1.0) + offY}mm;">
+      <div class="phys-field phys-date-container" style="left: ${(fields.date?.xMm ?? 155.2) + offX}mm; top: ${(fields.date?.yMm ?? 0.1) + offY}mm;">
         <span class="phys-digit">1</span>
         <span class="phys-digit">0</span>
         <span class="phys-date-gap"></span>

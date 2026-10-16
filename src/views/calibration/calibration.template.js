@@ -47,6 +47,31 @@ export const calibrationTemplate = `
         </div>
       </div>
 
+      <h3 class="calib-card-title mt-4">Date Field Independent Fine-Tuning (mm)</h3>
+      <p class="calib-hint">Fine-tune only the Date numbers (±0.1 mm) so they sit squarely inside the BDO date boxes without affecting Payee or Amount.</p>
+
+      <div class="calib-fields-grid">
+        <div class="form-group">
+          <label class="input-label">Date Horizontal (X Coordinate)</label>
+          <div class="nudge-control">
+            <button type="button" class="btn-nudge" data-target="calibDateX" data-delta="-0.2">-0.2</button>
+            <input type="number" id="calibDateX" class="input-field mono text-center" step="0.1" value="155.2">
+            <button type="button" class="btn-nudge" data-target="calibDateX" data-delta="0.2">+0.2</button>
+          </div>
+          <span class="micro-hint">Default: 155.2 mm (Lower = Left, Higher = Right)</span>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label">Date Vertical (Y Coordinate)</label>
+          <div class="nudge-control">
+            <button type="button" class="btn-nudge" data-target="calibDateY" data-delta="-0.2">-0.2 (Up)</button>
+            <input type="number" id="calibDateY" class="input-field mono text-center" step="0.1" value="0.1">
+            <button type="button" class="btn-nudge" data-target="calibDateY" data-delta="0.2">+0.2 (Down)</button>
+          </div>
+          <span class="micro-hint">Default: 0.1 mm (Lower = Up, Higher = Down)</span>
+        </div>
+      </div>
+
       <h3 class="calib-card-title mt-4">Printer Paper Feed & Carrier Mode</h3>
       <div class="feed-tray-selector">
         <label class="tray-option">

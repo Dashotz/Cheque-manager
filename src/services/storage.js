@@ -51,12 +51,12 @@ const DEFAULT_CALIBRATION = {
   paperMode: 'carrier-short-bond', // 'carrier-short-bond' (8.5" x 11" Portrait, Flush Top-Left) or 'direct-cheque' (8" x 3" Landscape)
   feedOrientation: 'carrier-short-bond',
   fields: {
-    // Date: X=154.8mm (MM & DD moved 0.2mm left), Y=1.0mm (MM, DD, YYYY moved 0.2mm down), 9.5pt font
+    // Date: X=155.2mm (centered in boxes), Y=0.1mm (lifted 0.9mm UP from bottom line/letters), 9.5pt font
     // Payee: X=34.0mm (clear of ORDER OF), Y=7.8mm (sits cleanly on line, 13.0pt bold font)
     // Amount Figures: X=153.5mm, Y=6.5mm (centered in white amount box, 13.5pt bold font)
     // Amount Words: X=28.0mm, Y=15.0mm (sits cleanly above PESOS line, single line nowrap, 9.6pt font)
     // Cross Cheque: X=6.0mm, Y=-12.0mm (slashes across ACCOUNT No. 002288002758, clear of payee)
-    date: { xMm: 154.8, yMm: 1.0, fontSizePt: 9.5 },
+    date: { xMm: 155.2, yMm: 0.1, fontSizePt: 9.5 },
     payee: { xMm: 34.0, yMm: 7.8, fontSizePt: 13.0 },
     amountWords: { xMm: 28.0, yMm: 15.0, fontSizePt: 9.6 },
     amountFigures: { xMm: 153.5, yMm: 6.5, fontSizePt: 13.5 },
@@ -267,26 +267,27 @@ export function getCalibration() {
     }
     // Migrate to precise BDO scan positions if previous values were from old defaults
     if (!calib.version || calib.version < 8) {
-      calib.fields.date = { xMm: 154.8, yMm: 1.0, fontSizePt: 9.5 };
+      calib.fields.date = { xMm: 155.2, yMm: 0.1, fontSizePt: 9.5 };
       calib.fields.payee = { xMm: 34.0, yMm: 7.8, fontSizePt: 13.0 };
       calib.fields.amountWords = { xMm: 28.0, yMm: 15.0, fontSizePt: 9.6 };
       calib.fields.amountFigures = { xMm: 153.5, yMm: 6.5, fontSizePt: 13.5 };
       calib.fields.crossCheque = { xMm: 6.0, yMm: -12.0, angleDeg: -45 };
       calib.paperMode = 'carrier-short-bond';
-      calib.version = 26;
+      calib.version = 27;
       updated = true;
-    } else if (calib.version < 26) {
-      // Version 26:
-      // Date MM & DD moved 0.2mm left (X: 154.8mm), MM, DD, YYYY moved 0.2mm down (Y: 1.0mm)
+    } else if (calib.version < 27) {
+      // Version 27:
+      // Date lifted 0.9mm UP (Y: 0.1mm) to center digits squarely in boxes off bottom line and letters
+      // Date MM & DD moved +0.4mm right (X: 155.2mm) to center inside boxes, Year horizontal preserved at 179.20mm
       // Amount in words strictly single-line nowrap 9.6pt (X: 28.0mm, Y: 15.0mm)
       // Cross cheque hits ACCOUNT No. (X: 6.0mm, Y: -12.0mm)
       // Payee 13.0pt semi-bold (X: 34.0mm, Y: 7.8mm), Figures 13.5pt (X: 153.5mm, Y: 6.5mm)
-      calib.fields.date = { ...(calib.fields.date || {}), xMm: 154.8, yMm: 1.0, fontSizePt: 9.5 };
+      calib.fields.date = { ...(calib.fields.date || {}), xMm: 155.2, yMm: 0.1, fontSizePt: 9.5 };
       calib.fields.payee = { ...(calib.fields.payee || {}), xMm: 34.0, yMm: 7.8, fontSizePt: 13.0 };
       calib.fields.amountWords = { ...(calib.fields.amountWords || {}), xMm: 28.0, yMm: 15.0, fontSizePt: 9.6 };
       calib.fields.amountFigures = { ...(calib.fields.amountFigures || {}), xMm: 153.5, yMm: 6.5, fontSizePt: 13.5 };
       calib.fields.crossCheque = { ...(calib.fields.crossCheque || {}), xMm: 6.0, yMm: -12.0, angleDeg: -45 };
-      calib.version = 26;
+      calib.version = 27;
       updated = true;
     }
     if (updated) {
