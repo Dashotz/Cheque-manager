@@ -1,18 +1,7 @@
 /**
  * Application Entry Point & Root Orchestrator
  * Cheque Manager — Digital Cheque Issuing & Printing System
- * 
- * Modular architecture:
- * - src/components/toast/       -> Toast notifications
- * - src/components/modals/      -> Security authorization & Session lock overlays
- * - src/components/navigation/  -> Shell navigation, Theme toggle & Role permissions
- * - src/views/issueCheque/      -> Digital cheque issuance & BDO live preview
- * - src/views/dashboard/        -> Executive disbursement KPIs & PDC radar
- * - src/views/register/         -> Cheque register ledger & CSV exporter
- * - src/views/calibration/      -> Millimeter printer calibration & feeder controls
- * - src/views/settings/         -> Security policies & operator accounts
- * - src/print/                  -> High-precision physical leaf & test sheet print engine
- * - src/services/               -> Storage, Auth, and Number-to-Words engines
+ * Supports multi-PC shared localhost/LAN sync with real-time SSE updates.
  */
 
 // View Templates
@@ -25,27 +14,75 @@ import { modalsTemplate } from './components/modals/modals.template.js';
 
 // Services
 import { getCurrentSession } from './services/auth.js';
-import { seedSampleDataIfEmpty, getActiveAccount } from './services/storage.js';
+import {
+  seedSampleDataIfEmpty,
+  getActiveAccount,
+  initSharedStorage,
+  getServerStatus
+} from './services/storage.js';
 
 // UI Components
-import { 
-  initTheme, 
-  switchView, 
-  setupNavigation, 
-  updateHeaderUI, 
-  applyRolePermissions 
+import {
+  initTheme,
+  switchView,
+  setupNavigation,
+  updateHeaderUI,
+  applyRolePermissions
 } from './components/navigation/navigation.js';
 import { setupPasswordModals } from './components/modals/authModal.js';
 
 // View Controllers
-import { setupChequeIssuing } from './views/issueCheque/issueCheque.js';
+import {
+  setupChequeIssuing,
+  loadChequeForEdit,
+  renderPayeeDatalistAndChips,
+  renderIssuerDatalist
+} from './views/issueCheque/issueCheque.js';
 import { setupDashboard, renderDashboardView } from './views/dashboard/dashboard.js';
 import { setupRegister, renderHistoryView } from './views/register/register.js';
 import { setupCalibrationView } from './views/calibration/calibration.js';
-import { setupSettingsView } from './views/settings/settings.js';
+import { setupSettingsView, renderLanSyncSettings } from './views/settings/settings.js';
 
 // Application State
 let currentSession = null;
+
+function refreshAllViews() {
+  renderDashboardView();
+  renderHistoryView();
+  renderPayeeDatalistAndChips();
+  renderIssuerDatalist();
+  updateHeaderUI();
+}
+
+function updateLanStatusIndicator() {
+  const status = getServerStatus();
+  const labelEl = document.getElementById('systemStatusLabel');
+  const infoEl = document.getElementById('lanShareInfo');
+  const chipEl = document.getElementById('systemStatusChip');
+
+  if (status.connected && status.isRemote) {
+    if (labelEl) labelEl.textContent = 'Synced to Host PC';
+    if (infoEl) {
+      infoEl.textContent = status.displayUrl || status.serverUrl || window.location.origin;
+      infoEl.title = 'Connected to remote Host PC — click to configure Multi-PC LAN Sync';
+    }
+  } else if (status.connected) {
+    if (labelEl) labelEl.textContent = 'LAN Host Active';
+    if (infoEl) {
+      const primaryIp = status.lanIps && status.lanIps.length > 0 ? status.lanIps[0] : 'localhost';
+      infoEl.textContent = `LAN: http://${primaryIp}:${status.port}`;
+      infoEl.title = 'Enter this URL on other PCs in Settings → Multi-PC LAN Sync';
+    }
+  } else {
+    if (labelEl) labelEl.textContent = 'Local Vault Only';
+    if (infoEl) infoEl.textContent = status.error || 'v1.2.1 • Click to configure LAN';
+  }
+  if (chipEl) {
+    chipEl.style.cursor = 'pointer';
+    chipEl.title = 'Click to open Multi-PC LAN Sync settings';
+  }
+  renderLanSyncSettings();
+}
 
 /**
  * Bootstrap the Application Shell and Mount Modular Components
@@ -54,7 +91,7 @@ async function initApp() {
   // 1. Mount Modular View Panels into Viewport
   const viewport = document.getElementById('mainViewport');
   if (viewport) {
-    viewport.innerHTML = 
+    viewport.innerHTML =
       issueChequeTemplate +
       dashboardTemplate +
       registerTemplate +
@@ -110,6 +147,11 @@ async function initApp() {
     () => {
       renderDashboardView();
       updateHeaderUI();
+    },
+    (chequeId) => {
+      if (loadChequeForEdit(chequeId)) {
+        switchView('new-cheque');
+      }
     }
   );
 
@@ -121,17 +163,31 @@ async function initApp() {
   setupSettingsView(
     () => currentSession,
     () => getActiveAccount(),
+    () => {},
     () => {
-      // Account updated callback
-    },
-    () => {}
+      updateLanStatusIndicator();
+      refreshAllViews();
+    }
   );
+
+  // Clicking the sidebar LAN status chip jumps straight to Multi-PC LAN Sync settings
+  document.getElementById('systemStatusChip')?.addEventListener('click', () => {
+    switchView('settings');
+    renderLanSyncSettings();
+  });
 
   // 7. Ready State: Immediate Access to Cheque System
   currentSession = getCurrentSession();
   updateHeaderUI();
   applyRolePermissions();
   switchView('new-cheque');
+
+  // 8. Connect to Shared Localhost/LAN Server (hydrates shared history & subscribes to live updates)
+  await initSharedStorage(() => {
+    refreshAllViews();
+  });
+  updateLanStatusIndicator();
+  refreshAllViews();
 }
 
 // Kickstart on DOM Ready

@@ -55,7 +55,7 @@ export const issueChequeTemplate = `
             <div class="top-check-brstn">
               <div class="top-check-col">
                 <div class="top-micro-label">CHECK No.</div>
-                <div class="top-bold-val mono">[ ---------- ]</div>
+                <div class="top-bold-val mono" id="previewCheckNo">[ ---------- ]</div>
               </div>
               <div class="top-brstn-col">
                 <div class="top-micro-label">BRSTN</div>
@@ -180,26 +180,102 @@ export const issueChequeTemplate = `
       </div>
     </div>
 
-    <!-- RIGHT / BOTTOM: SIMPLE 3-FIELD INPUT FORM (NO CHEQUE NUMBER) -->
+    <!-- RIGHT / BOTTOM: CHEQUE DETAILS ENTRY FORM -->
     <div class="cheque-form-card">
       <div class="card-header-bar">
         <div class="card-tag">
-          <span class="tag-num">1</span>
-          <span>Cheque Details Entry</span>
+          <span class="tag-num" id="formCardTagNum">1</span>
+          <span id="formCardTitle">Cheque Details Entry</span>
         </div>
-        <span class="text-muted" style="font-size: 11.5px;">Fast 3-Field Entry</span>
+        <span class="text-muted" id="formCardSubtitle" style="font-size: 11.5px;">Flexible Print Toggles</span>
+      </div>
+
+      <!-- EDIT MODE BANNER (shown only when editing a record from Register) -->
+      <div class="edit-mode-banner" id="editModeBanner" style="display: none;">
+        <div class="edit-banner-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span id="editModeBannerText">Editing existing cheque record</span>
+        </div>
+        <button type="button" class="btn-micro" id="btnCancelEditMode">Cancel Edit</button>
       </div>
 
       <form id="chequeForm" class="cheque-entry-form" autocomplete="off">
+
+        <!-- PRINT FIELD TOGGLES BAR (Name Only / Date & Amount / All Fields) -->
+        <div class="print-toggles-bar">
+          <div class="print-toggles-header">
+            <span class="print-toggles-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Fields to Print
+            </span>
+            <div class="print-preset-btns">
+              <button type="button" class="btn-micro print-preset-btn active" id="btnPresetAll" data-preset="all">All</button>
+              <button type="button" class="btn-micro print-preset-btn" id="btnPresetNameOnly" data-preset="name-only">Name Only</button>
+              <button type="button" class="btn-micro print-preset-btn" id="btnPresetDateAmount" data-preset="date-amount">Date &amp; Amount</button>
+            </div>
+          </div>
+          <div class="print-toggles-row">
+            <label class="toggle-control print-field-toggle" title="Include Check Number">
+              <input type="checkbox" id="togglePrintCheckNo" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Check No.</span>
+            </label>
+            <label class="toggle-control print-field-toggle" title="Include Cheque Date when printing">
+              <input type="checkbox" id="togglePrintDate" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Date</span>
+            </label>
+            <label class="toggle-control print-field-toggle" title="Include Amount in Figures & Words when printing">
+              <input type="checkbox" id="togglePrintAmount" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Amount</span>
+            </label>
+            <label class="toggle-control print-field-toggle" title="Include Payee Name when printing">
+              <input type="checkbox" id="togglePrintPayee" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Name (Payee)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ROW 0: CHECK NUMBER + ISSUED BY -->
+        <div class="form-row-dual">
+          <div class="form-group" id="groupInputCheckNo">
+            <div class="label-row">
+              <label for="inputCheckNo" class="input-label">
+                <span>Check Number</span>
+                <span class="print-off-pill" id="badgeCheckNoOff" style="display: none;">OFF</span>
+              </label>
+              <span class="input-hint">Numbers Only</span>
+            </div>
+            <div class="input-wrapper">
+              <input type="text" id="inputCheckNo" class="input-field mono" placeholder="e.g. 0001234567" inputmode="numeric" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="inputIssuedBy" class="input-label">
+                <span>Issued By</span>
+              </label>
+              <span class="input-hint">Letters Only</span>
+            </div>
+            <div class="input-wrapper">
+              <input type="text" id="inputIssuedBy" class="input-field" placeholder="e.g. Maria Santos" list="issuerList" autocomplete="off">
+              <datalist id="issuerList"></datalist>
+            </div>
+          </div>
+        </div>
         
         <!-- ROW 1: DUAL FAST ENTRY (DATE + AMOUNT FIGURES) -->
         <div class="form-row-dual">
           <!-- 1. DATE INPUT -->
-          <div class="form-group">
+          <div class="form-group" id="groupInputDate">
             <div class="label-row">
               <label for="inputDate" class="input-label">
                 <span class="label-badge">1</span>
                 <span>Cheque Date</span>
+                <span class="print-off-pill" id="badgeDatePrintOff" style="display: none;">Print OFF</span>
               </label>
               <div class="quick-date-buttons">
                 <button type="button" class="btn-micro" id="btnDateToday">Today</button>
@@ -208,37 +284,39 @@ export const issueChequeTemplate = `
               </div>
             </div>
             <div class="input-wrapper">
-              <input type="date" id="inputDate" class="input-field mono" required>
+              <input type="date" id="inputDate" class="input-field mono">
             </div>
           </div>
 
           <!-- 2. AMOUNT INPUT -->
-          <div class="form-group">
+          <div class="form-group" id="groupInputAmount">
             <div class="label-row">
               <label for="inputAmount" class="input-label">
                 <span class="label-badge">2</span>
-                <span>Amount in Figures (PHP)</span>
+                <span>Amount (PHP)</span>
+                <span class="print-off-pill" id="badgeAmountPrintOff" style="display: none;">Print OFF</span>
               </label>
               <span class="input-hint">Numeric</span>
             </div>
             <div class="input-wrapper input-with-prefix">
               <span class="currency-prefix">₱</span>
-              <input type="text" id="inputAmount" class="input-field input-amount mono" placeholder="0.00" inputmode="decimal" required>
+              <input type="text" id="inputAmount" class="input-field input-amount mono" placeholder="0.00" inputmode="decimal">
             </div>
           </div>
         </div>
 
         <!-- 3. PAYEE INPUT WITH AUTOCOMPLETE -->
-        <div class="form-group">
+        <div class="form-group" id="groupInputPayee">
           <div class="label-row">
             <label for="inputPayee" class="input-label">
               <span class="label-badge">3</span>
               <span>Pay to the Order of (Payee)</span>
+              <span class="print-off-pill" id="badgePayeePrintOff" style="display: none;">Print OFF</span>
             </label>
             <span class="input-hint">Clean format without ***</span>
           </div>
           <div class="input-wrapper">
-            <input type="text" id="inputPayee" class="input-field input-uppercase" placeholder="Type payee name (e.g. FRANCIS CRUZ)" list="payeeList" required autofocus autocomplete="off">
+            <input type="text" id="inputPayee" class="input-field input-uppercase" placeholder="Type payee name (e.g. FRANCIS CRUZ)" list="payeeList" autofocus autocomplete="off">
             <datalist id="payeeList">
               <!-- Populated dynamically from payee history -->
             </datalist>
@@ -270,7 +348,7 @@ export const issueChequeTemplate = `
         </div>
 
         <!-- 4. AMOUNT IN WORDS (AUTO-CALCULATED, EDITABLE) -->
-        <div class="form-group">
+        <div class="form-group" id="groupInputWords">
           <div class="label-row">
             <label for="inputAmountWords" class="input-label">
               <span>Amount in Words (Pesos)</span>
@@ -328,11 +406,11 @@ export const issueChequeTemplate = `
         <!-- SUBMIT ACTIONS -->
         <div class="form-actions-bar">
           <button type="button" id="btnSaveDraft" class="btn-tactile btn-outline">
-            Save as Draft
+            <span id="btnSaveDraftLabel">Save as Draft</span>
           </button>
           <button type="button" id="btnPrintCheque" class="btn-tactile btn-primary btn-cta">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span>Authorize & Print Cheque</span>
+            <span id="btnPrintChequeLabel">Authorize &amp; Print Cheque</span>
           </button>
         </div>
 

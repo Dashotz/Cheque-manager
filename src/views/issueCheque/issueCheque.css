@@ -17,7 +17,8 @@
   top: 24px;
 }
 
-.cheque-preview-card, .cheque-form-card {
+.cheque-preview-card,
+.cheque-form-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
@@ -34,6 +35,7 @@
   justify-content: space-between;
   margin-bottom: 16px;
 }
+
 .card-tag {
   display: flex;
   align-items: center;
@@ -42,12 +44,14 @@
   font-weight: 600;
   color: var(--text-muted);
 }
+
 .tag-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--accent-primary);
 }
+
 .tag-num {
   width: 20px;
   height: 20px;
@@ -76,9 +80,11 @@
   cursor: pointer;
   user-select: none;
 }
+
 .toggle-control input {
   display: none;
 }
+
 .toggle-slider {
   width: 34px;
   height: 18px;
@@ -88,6 +94,7 @@
   position: relative;
   transition: all 0.2s var(--ease-spring-snappy);
 }
+
 .toggle-slider::after {
   content: '';
   position: absolute;
@@ -99,14 +106,17 @@
   left: 2px;
   transition: all 0.2s var(--ease-spring-snappy);
 }
-.toggle-control input:checked + .toggle-slider {
+
+.toggle-control input:checked+.toggle-slider {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
 }
-.toggle-control input:checked + .toggle-slider::after {
+
+.toggle-control input:checked+.toggle-slider::after {
   transform: translateX(16px);
   background: #FFFFFF;
 }
+
 .toggle-label {
   font-size: 12px;
   font-weight: 500;
@@ -201,8 +211,8 @@
   flex: 1;
   position: relative;
   background-color: #D3E4F2;
-  background-image: 
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.45) 0%, transparent 80%),
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45) 0%, transparent 80%),
     repeating-linear-gradient(45deg, rgba(0, 43, 73, 0.035) 0, rgba(0, 43, 73, 0.035) 1px, transparent 0, transparent 4px),
     repeating-linear-gradient(-45deg, rgba(0, 43, 73, 0.035) 0, rgba(0, 43, 73, 0.035) 1px, transparent 0, transparent 4px);
   padding: 1.5% 3.5%;
@@ -232,23 +242,27 @@
   align-items: flex-start;
   gap: 6px;
 }
+
 .date-label-side {
   font-size: clamp(7px, 1.3cqw, 11px);
   font-weight: 800;
   color: #1E293B;
   margin-top: 2px;
 }
+
 .date-boxes-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
 }
+
 .date-boxes-row {
   display: flex;
   align-items: center;
   gap: 1.5px;
 }
+
 .d-box {
   width: clamp(10px, 2.32cqw, 18px);
   height: clamp(14px, 3.04cqw, 24px);
@@ -262,14 +276,16 @@
   font-size: clamp(8px, 1.84cqw, 14px);
   font-weight: 800;
   color: #050811;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
 }
+
 .d-hyphen {
   font-size: clamp(7px, 1.44cqw, 11px);
   color: #64748B;
   font-weight: 700;
   padding: 0;
 }
+
 .date-sub-letters {
   display: flex;
   font-size: clamp(5px, 0.88cqw, 8px);
@@ -279,6 +295,7 @@
   justify-content: space-between;
   padding: 0 1px;
 }
+
 .sub-space {
   width: 3px;
 }
@@ -293,6 +310,7 @@
   align-items: flex-end;
   gap: 12px;
 }
+
 .bdo-payee-block {
   flex: 1;
   display: flex;
@@ -300,6 +318,7 @@
   gap: 8px;
   padding-bottom: 2px;
 }
+
 .payee-label-two-lines {
   font-size: clamp(6px, 1.24cqw, 10px);
   font-weight: 900;
@@ -307,10 +326,12 @@
   color: #0F172A;
   white-space: nowrap;
 }
+
 .payee-line-wrapper {
   flex: 1;
   position: relative;
 }
+
 .dynamic-payee-text {
   font-size: clamp(9px, 1.9cqw, 16px);
   font-weight: 700;
@@ -323,6 +344,7 @@
   line-height: 1.2;
   min-height: clamp(12px, 2.4cqw, 20px);
 }
+
 .payee-solid-underline {
   width: 100%;
   border-bottom: 1.2px solid #64748B;
@@ -334,23 +356,26 @@
   gap: 6px;
   flex-shrink: 0;
 }
+
 .p-symbol-bold {
   font-size: clamp(10px, 2.2cqw, 18px);
   font-weight: 900;
   color: #0F172A;
 }
+
 .amount-figures-white-box {
   width: clamp(140px, 30cqw, 240px);
   height: clamp(24px, 5cqw, 38px);
   background: #FFFFFF;
   border: 1.5px solid #64748B;
   border-radius: 2px;
-  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   padding: 0 10px;
   justify-content: flex-end;
 }
+
 .dynamic-amount-number {
   font-family: 'Outfit', Arial, sans-serif;
   font-size: clamp(11px, 2.2cqw, 18px);
@@ -370,17 +395,20 @@
   align-items: flex-start;
   gap: 8px;
 }
+
 .pesos-label-bold {
   font-size: clamp(7px, 1.44cqw, 12px);
   font-weight: 900;
   color: #0F172A;
   margin-top: 1px;
 }
+
 .words-line-wrapper {
   flex: 1;
   position: relative;
   min-width: 0;
 }
+
 .dynamic-words-text {
   font-size: clamp(7.5px, 1.2cqw, 11px);
   font-weight: 700;
@@ -393,12 +421,14 @@
   line-height: 1.2;
   min-height: clamp(10px, 1.8cqw, 16px);
 }
+
 .words-solid-underline {
   width: 100%;
   border-bottom: 1.2px solid #64748B;
   margin-top: 1px;
   margin-bottom: 3px;
 }
+
 .bdo-disclaimer-text {
   font-size: clamp(5px, 0.92cqw, 7.5px);
   font-weight: 600;
@@ -417,11 +447,13 @@
   align-items: flex-end;
   justify-content: space-between;
 }
+
 .bdo-branch-info-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .placeholder-bank-mark {
   font-size: clamp(7px, 1.44cqw, 11px);
   font-weight: 800;
@@ -432,6 +464,7 @@
   border-radius: 3px;
   letter-spacing: 0.05em;
 }
+
 .placeholder-branch-text {
   font-size: clamp(6px, 1.1cqw, 9px);
   font-weight: 600;
@@ -442,17 +475,19 @@
 .bdo-signature-box-wrap {
   width: clamp(140px, 35cqw, 260px);
 }
+
 .signature-embossed-white-box {
   width: 100%;
   height: clamp(26px, 7cqw, 48px);
   background: #FFFFFF;
   border: 1.5px solid #64748B;
   border-radius: 3px;
-  box-shadow: inset 1px 1px 3px rgba(0,0,0,0.12);
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .placeholder-sig-text {
   font-size: clamp(7px, 1.3cqw, 10px);
   font-weight: 700;
@@ -483,6 +518,7 @@
   z-index: 25;
   overflow: visible;
 }
+
 .cross-svg-canvas {
   width: 100%;
   height: 100%;
@@ -499,6 +535,7 @@
   font-size: 12px;
   color: var(--text-muted);
 }
+
 .helper-info {
   display: flex;
   align-items: flex-start;
@@ -507,6 +544,7 @@
   min-width: 0;
   word-break: break-word;
 }
+
 .calibration-preview-tag {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -526,6 +564,7 @@
   font-size: 12px;
   color: var(--text-muted);
 }
+
 .input-check-seq {
   width: 110px;
   padding: 4px 8px;
@@ -555,6 +594,7 @@
   flex-direction: column;
   gap: 6px;
 }
+
 .form-group-compact {
   gap: 4px;
 }
@@ -564,6 +604,7 @@
   align-items: center;
   justify-content: space-between;
 }
+
 .input-label {
   display: flex;
   align-items: center;
@@ -572,6 +613,7 @@
   font-weight: 600;
   color: var(--text-main);
 }
+
 .label-badge {
   width: 18px;
   height: 18px;
@@ -584,6 +626,7 @@
   font-size: 10px;
   font-weight: 800;
 }
+
 .input-hint {
   font-size: 11.5px;
   color: var(--text-dim);
@@ -600,7 +643,9 @@
   align-items: center;
 }
 
-.input-field, .input-textarea, .select-field {
+.input-field,
+.input-textarea,
+.select-field {
   width: 100%;
   padding: 11px 14px;
   background: var(--bg-surface-elevated);
@@ -612,11 +657,15 @@
   transition: all 0.15s ease;
 }
 
-.input-field:hover, .input-textarea:hover, .select-field:hover {
+.input-field:hover,
+.input-textarea:hover,
+.select-field:hover {
   border-color: var(--border-active);
 }
 
-.input-field:focus, .input-textarea:focus, .select-field:focus {
+.input-field:focus,
+.input-textarea:focus,
+.select-field:focus {
   border-color: var(--accent-primary);
   background: var(--bg-surface-active);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
@@ -630,6 +679,7 @@
 .input-with-prefix {
   position: relative;
 }
+
 .currency-prefix {
   position: absolute;
   left: 14px;
@@ -638,6 +688,7 @@
   color: var(--text-muted);
   pointer-events: none;
 }
+
 .input-amount {
   padding-left: 34px;
   font-size: 18px;
@@ -908,10 +959,116 @@ body.theme-light .cross-style-pill.active {
   gap: 12px;
   margin-top: 8px;
 }
+
 .form-actions-bar .btn-tactile {
   flex: 1;
 }
+
 .form-actions-bar .btn-primary {
   flex: 1.6;
 }
-
+
+
+/* --------------------------------------------------------------------------
+   EDIT MODE BANNER & PRINT FIELD TOGGLES BAR
+   -------------------------------------------------------------------------- */
+.edit-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FBBF24;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+body.theme-light .edit-mode-banner {
+  background: rgba(245, 158, 11, 0.12);
+  color: #B45309;
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.edit-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.print-toggles-bar {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.print-toggles-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.print-toggles-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.print-preset-btns {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.print-preset-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+.print-toggles-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.print-field-toggle .toggle-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.print-off-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(245, 158, 11, 0.16);
+  color: #F59E0B;
+}
+
+.form-group.field-print-off .input-field,
+.form-group.field-print-off .input-textarea {
+  opacity: 0.52;
+  border-style: dashed;
+}

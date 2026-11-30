@@ -145,4 +145,52 @@
   font-size: 14px;
   color: var(--text-main);
 }
-
+
+
+/* Issued By Team Breakdown */
+.dash-issuer-card {
+  margin-top: 24px;
+}
+
+.issuer-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.issuer-stat-tile {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.issuer-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.issuer-stat-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.issuer-stat-amount {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.issuer-stat-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+}

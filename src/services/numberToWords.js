@@ -78,11 +78,12 @@ export function amountToPesoWords(amount, includeProtection = true) {
   }
 
   if (cents > 0) {
-    const formattedCents = cents.toString().padStart(2, '0');
+    const centWords = convertGroup(cents);
+    const centLabel = cents === 1 ? 'CENTAVO' : 'CENTAVOS';
     if (words) {
-      words += ` & ${formattedCents}/100`;
+      words += ` AND ${centWords} ${centLabel}`;
     } else {
-      words = `${formattedCents}/100 PESOS`;
+      words = `${centWords} ${centLabel}`;
     }
   }
 
@@ -95,12 +96,13 @@ export function amountToPesoWords(amount, includeProtection = true) {
 export function testNumberToWords() {
   const tests = [
     [150000, 'ONE HUNDRED FIFTY THOUSAND PESOS ONLY'],
-    [150000.5, 'ONE HUNDRED FIFTY THOUSAND PESOS & 50/100 ONLY'],
-    [1250.75, 'ONE THOUSAND TWO HUNDRED FIFTY PESOS & 75/100 ONLY'],
+    [150000.5, 'ONE HUNDRED FIFTY THOUSAND PESOS AND FIFTY CENTAVOS ONLY'],
+    [1250.75, 'ONE THOUSAND TWO HUNDRED FIFTY PESOS AND SEVENTY FIVE CENTAVOS ONLY'],
     [1, 'ONE PESO ONLY'],
-    [0.25, '25/100 PESOS ONLY'],
+    [1.01, 'ONE PESO AND ONE CENTAVO ONLY'],
+    [0.25, 'TWENTY FIVE CENTAVOS ONLY'],
     [25, 'TWENTY FIVE PESOS ONLY'],
-    [99.99, 'NINETY NINE PESOS & 99/100 ONLY']
+    [99.99, 'NINETY NINE PESOS AND NINETY NINE CENTAVOS ONLY']
   ];
 
   for (const [val, expected] of tests) {

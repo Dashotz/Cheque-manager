@@ -87,5 +87,16 @@ export const dashboardTemplate = `
       </div>
     </div>
   </div>
+
+  <!-- ISSUED BY TEAM BREAKDOWN -->
+  <div class="dash-card dash-issuer-card">
+    <div class="dash-card-header">
+      <h3 class="dash-card-title">Issued By Summary (Shared Team Activity)</h3>
+      <span class="text-muted" style="font-size: 11.5px;" id="dashIssuerCountBadge">0 operators</span>
+    </div>
+    <div class="issuer-breakdown-grid" id="dashIssuerBreakdown">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
 </section>
 `;

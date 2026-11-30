@@ -65,73 +65,84 @@ export function executePhysicalChequePrint(cheque) {
   const offY = Number(calib.offsetYmm) || 0;
   const fields = calib.fields;
 
+  // Respect per-field print toggles (defaults to all true for legacy records)
+  const pf = cheque.printFields || { date: true, payee: true, amount: true };
+  const shouldPrintDate = pf.date !== false && Boolean(cheque.date);
+  const shouldPrintPayee = pf.payee !== false && Boolean(cheque.payee);
+  const shouldPrintAmount = pf.amount !== false && Number(cheque.amount) > 0;
+
   // 1. Date Field (Top Right: Centered in boxes, Y lifted 0.9mm UP, YYYY horizontal fixed)
-  const [y, m, d] = (cheque.date || '').split('-');
-  const dateEl = document.createElement('div');
-  dateEl.className = 'phys-field phys-date-container';
-  const datePosX = (fields.date?.xMm ?? 155.2) + offX;
-  const datePosY = (fields.date?.yMm ?? 0.1) + offY;
-  dateEl.style.left = `${datePosX}mm`;
-  dateEl.style.top = `${datePosY}mm`;
-  dateEl.style.fontSize = `${fields.date?.fontSizePt || 9.5}pt`;
-  dateEl.innerHTML = `
-    <span class="phys-digit">${(m && m[0]) || ''}</span>
-    <span class="phys-digit">${(m && m[1]) || ''}</span>
-    <span class="phys-date-gap"></span>
-    <span class="phys-digit">${(d && d[0]) || ''}</span>
-    <span class="phys-digit">${(d && d[1]) || ''}</span>
-    <span class="phys-date-gap phys-date-gap-year"></span>
-    <span class="phys-digit">${(y && y[0]) || ''}</span>
-    <span class="phys-digit">${(y && y[1]) || ''}</span>
-    <span class="phys-digit">${(y && y[2]) || ''}</span>
-    <span class="phys-digit">${(y && y[3]) || ''}</span>
-  `;
-  leaf.appendChild(dateEl);
+  if (shouldPrintDate) {
+    const [y, m, d] = (cheque.date || '').split('-');
+    const dateEl = document.createElement('div');
+    dateEl.className = 'phys-field phys-date-container';
+    const datePosX = (fields.date?.xMm ?? 155.2) + offX;
+    const datePosY = (fields.date?.yMm ?? 0.1) + offY;
+    dateEl.style.left = `${datePosX}mm`;
+    dateEl.style.top = `${datePosY}mm`;
+    dateEl.style.fontSize = `${fields.date?.fontSizePt || 9.5}pt`;
+    dateEl.innerHTML = `
+      <span class="phys-digit">${(m && m[0]) || ''}</span>
+      <span class="phys-digit">${(m && m[1]) || ''}</span>
+      <span class="phys-date-gap"></span>
+      <span class="phys-digit">${(d && d[0]) || ''}</span>
+      <span class="phys-digit">${(d && d[1]) || ''}</span>
+      <span class="phys-date-gap phys-date-gap-year"></span>
+      <span class="phys-digit">${(y && y[0]) || ''}</span>
+      <span class="phys-digit">${(y && y[1]) || ''}</span>
+      <span class="phys-digit">${(y && y[2]) || ''}</span>
+      <span class="phys-digit">${(y && y[3]) || ''}</span>
+    `;
+    leaf.appendChild(dateEl);
+  }
 
   // 2. Payee Field (Line 2 Left: sits right above pre-printed line, clear of ORDER OF)
-  const payeeEl = document.createElement('div');
-  payeeEl.className = 'phys-field phys-payee';
-  payeeEl.style.left = `${(fields.payee?.xMm ?? 34.0) + offX}mm`;
-  payeeEl.style.top = `${(fields.payee?.yMm ?? 7.8) + offY}mm`;
-  payeeEl.style.fontSize = `${fields.payee?.fontSizePt || 13.0}pt`;
-  payeeEl.style.fontWeight = '600';
-  payeeEl.textContent = cheque.payee;
-  leaf.appendChild(payeeEl);
-
-  // 3. Amount in Words (Line 3 Left: sits right above PESOS pre-printed line, strictly 1 single line)
-  const wordsEl = document.createElement('div');
-  wordsEl.className = 'phys-field phys-words';
-  wordsEl.style.left = `${(fields.amountWords?.xMm ?? 28.0) + offX}mm`;
-  wordsEl.style.top = `${(fields.amountWords?.yMm ?? 15.0) + offY}mm`;
-  wordsEl.style.whiteSpace = 'nowrap';
-  wordsEl.style.wordBreak = 'keep-all';
-  wordsEl.style.overflow = 'visible';
-  wordsEl.style.maxWidth = '175mm';
-  wordsEl.style.display = 'inline-block';
-  const rawWords = (cheque.amountInWords || '').replace(/-/g, ' ');
-  const wLen = rawWords.length;
-  if (wLen > 90) {
-    wordsEl.style.fontSize = '8.2pt';
-    wordsEl.style.letterSpacing = '-0.2px';
-  } else if (wLen > 75) {
-    wordsEl.style.fontSize = '8.8pt';
-    wordsEl.style.letterSpacing = '-0.1px';
-  } else if (wLen > 60) {
-    wordsEl.style.fontSize = '9.4pt';
-  } else {
-    wordsEl.style.fontSize = `${fields.amountWords?.fontSizePt || 9.8}pt`;
+  if (shouldPrintPayee) {
+    const payeeEl = document.createElement('div');
+    payeeEl.className = 'phys-field phys-payee';
+    payeeEl.style.left = `${(fields.payee?.xMm ?? 34.0) + offX}mm`;
+    payeeEl.style.top = `${(fields.payee?.yMm ?? 7.8) + offY}mm`;
+    payeeEl.style.fontSize = `${fields.payee?.fontSizePt || 13.0}pt`;
+    payeeEl.style.fontWeight = '600';
+    payeeEl.textContent = cheque.payee;
+    leaf.appendChild(payeeEl);
   }
-  wordsEl.textContent = rawWords;
-  leaf.appendChild(wordsEl);
 
-  // 4. Amount in Figures (Line 2 Right: centered in white box)
-  const figEl = document.createElement('div');
-  figEl.className = 'phys-field phys-figures';
-  figEl.style.left = `${(fields.amountFigures?.xMm ?? 153.5) + offX}mm`;
-  figEl.style.top = `${(fields.amountFigures?.yMm ?? 6.5) + offY}mm`;
-  figEl.style.fontSize = `${fields.amountFigures?.fontSizePt || 13.5}pt`;
-  figEl.textContent = Number(cheque.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  leaf.appendChild(figEl);
+  // 3. Amount in Words & 4. Amount in Figures
+  if (shouldPrintAmount) {
+    const wordsEl = document.createElement('div');
+    wordsEl.className = 'phys-field phys-words';
+    wordsEl.style.left = `${(fields.amountWords?.xMm ?? 28.0) + offX}mm`;
+    wordsEl.style.top = `${(fields.amountWords?.yMm ?? 15.0) + offY}mm`;
+    wordsEl.style.whiteSpace = 'nowrap';
+    wordsEl.style.wordBreak = 'keep-all';
+    wordsEl.style.overflow = 'visible';
+    wordsEl.style.maxWidth = '175mm';
+    wordsEl.style.display = 'inline-block';
+    const rawWords = (cheque.amountInWords || '').replace(/-/g, ' ');
+    const wLen = rawWords.length;
+    if (wLen > 90) {
+      wordsEl.style.fontSize = '8.2pt';
+      wordsEl.style.letterSpacing = '-0.2px';
+    } else if (wLen > 75) {
+      wordsEl.style.fontSize = '8.8pt';
+      wordsEl.style.letterSpacing = '-0.1px';
+    } else if (wLen > 60) {
+      wordsEl.style.fontSize = '9.4pt';
+    } else {
+      wordsEl.style.fontSize = `${fields.amountWords?.fontSizePt || 9.8}pt`;
+    }
+    wordsEl.textContent = rawWords;
+    leaf.appendChild(wordsEl);
+
+    const figEl = document.createElement('div');
+    figEl.className = 'phys-field phys-figures';
+    figEl.style.left = `${(fields.amountFigures?.xMm ?? 153.5) + offX}mm`;
+    figEl.style.top = `${(fields.amountFigures?.yMm ?? 6.5) + offY}mm`;
+    figEl.style.fontSize = `${fields.amountFigures?.fontSizePt || 13.5}pt`;
+    figEl.textContent = Number(cheque.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    leaf.appendChild(figEl);
+  }
 
   // 5. Optional Cross Cheque Stamp (Slashes across ACCOUNT No., clear of payee name & pesos)
   if (cheque.isCrossed) {

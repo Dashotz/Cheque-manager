@@ -14,12 +14,49 @@ export const settingsTemplate = `
 
   <div class="settings-tabs-container">
     <div class="settings-nav-tabs">
-      <button class="settings-tab active" data-tab="tabAccounts">Bank Account Details</button>
+      <button class="settings-tab active" data-tab="tabLanSync">Multi-PC LAN Sync</button>
+      <button class="settings-tab" data-tab="tabAccounts">Bank Account Details</button>
       <button class="settings-tab" data-tab="tabAudit">Audit Trail Logs</button>
     </div>
 
+    <!-- TAB 0: MULTI-PC LAN SYNC -->
+    <div class="settings-tab-pane active" id="tabLanSync">
+      <div class="settings-card">
+        <h3 class="settings-heading">Multi-PC Shared Cheque Register (LAN Sync)</h3>
+        <p class="settings-subtext">Connect 2 or more PCs on the same Wi-Fi/LAN so everyone shares the exact same Cheque Register in real time.</p>
+
+        <div class="lan-status-box" id="settingsLanStatusBox" style="padding: 12px 14px; border-radius: 10px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); margin-bottom: 18px;">
+          <div style="font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px;">CURRENT CONNECTION</div>
+          <div id="settingsLanStatusText" style="font-size: 14px; font-weight: 700; color: var(--text-main);">Checking...</div>
+          <div id="settingsLanHostUrls" class="mono" style="font-size: 12px; color: var(--accent-primary); margin-top: 6px;"></div>
+        </div>
+
+        <form id="formLanSync">
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label for="inputHostServerUrl" class="input-label">Connect to Another PC (Host Server Address)</label>
+            <p class="settings-subtext" style="margin: 2px 0 8px 0;">
+              <strong>On PC 1 (Main / Host PC):</strong> Leave this blank and share your LAN URL above.<br>
+              <strong>On PC 2, PC 3 (Other PCs):</strong> Enter PC 1's LAN URL (for example <span class="mono">http://192.168.1.50:3456</span>) and click Connect.
+            </p>
+            <input type="text" id="inputHostServerUrl" class="input-field mono" placeholder="Leave blank for This PC (Host), or enter e.g. http://192.168.1.50:3456">
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="submit" class="btn-tactile btn-primary btn-sm" id="btnConnectHost">Connect &amp; Sync</button>
+            <button type="button" class="btn-tactile btn-outline btn-sm" id="btnAutoDiscoverLan">Scan LAN for Host</button>
+            <button type="button" class="btn-tactile btn-outline btn-sm" id="btnResetHostLocal">Use This PC as Host</button>
+            <button type="button" class="btn-tactile btn-ghost btn-sm" id="btnCopyLanUrl">Copy My LAN URL</button>
+          </div>
+        </form>
+
+        <div style="margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+          <strong>Tip:</strong> Both PCs must be on the same Wi-Fi/LAN network, and the Host PC's Cheque Manager app must be open. If Windows Firewall asks for permission on the Host PC, click <strong>Allow access</strong> on Private Networks.
+        </div>
+      </div>
+    </div>
+
     <!-- TAB 1: BANK ACCOUNT DETAILS -->
-    <div class="settings-tab-pane active" id="tabAccounts">
+    <div class="settings-tab-pane" id="tabAccounts">
       <div class="settings-card">
         <h3 class="settings-heading">Active Bank Account Configuration</h3>
         <p class="settings-subtext">Details displayed on screen for visual cheque alignment reference.</p>

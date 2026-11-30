@@ -4,7 +4,7 @@
  * and the void modal preserves audit logging for cancellation reasons.
  */
 
-import { updateChequeStatus } from '../../services/storage.js';
+import { updateChequeStatus, getLastIssuedBy } from '../../services/storage.js';
 import { showToast } from '../toast/toast.js';
 
 let pendingVoidChequeId = null;
@@ -40,7 +40,8 @@ export function setupPasswordModals(sessionGetter, onVoidCallback) {
     const reason = document.getElementById('inputVoidReason')?.value.trim();
 
     if (pendingVoidChequeId && reason) {
-      updateChequeStatus(pendingVoidChequeId, 'void', reason, 'Operator');
+      const actor = getLastIssuedBy() || 'Operator';
+      updateChequeStatus(pendingVoidChequeId, 'void', reason, actor);
       voidModal.style.display = 'none';
       if (onChequeVoided) onChequeVoided();
       showToast('Cheque marked VOID', 'error');
