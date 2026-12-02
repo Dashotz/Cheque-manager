@@ -29,8 +29,9 @@ export const registerTemplate = `
   <!-- FILTER & SEARCH BAR -->
   <div class="filter-bar">
     <div class="search-input-wrapper">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="inputSearchCheques" class="search-field" placeholder="Search by Check No., Payee, Issued By, Date, or Amount...">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="inputSearchCheques" class="search-field" placeholder="Search Check No., Payee, Issued By, Date, Amount, or Void Reason...">
+      <button type="button" id="btnClearSearch" class="search-clear-btn" title="Clear search" aria-label="Clear search" style="display: none;">&times;</button>
     </div>
     <div class="status-tabs" id="historyStatusTabs">
       <button class="status-tab active" data-status="all">All (<span id="cntAll">0</span>)</button>
@@ -74,6 +75,25 @@ export const registerTemplate = `
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
       <h3>No cheques found</h3>
       <p>No cheque records match your current filter criteria.</p>
+    </div>
+
+    <!-- Pagination Bar -->
+    <div class="pagination-bar" id="historyPaginationBar" style="display: none;">
+      <div class="pagination-info">
+        <span id="paginationSummary">Showing 0–0 of 0 cheques</span>
+        <label class="page-size-wrap">
+          <span>Rows:</span>
+          <select id="selectPageSize" class="page-size-select" aria-label="Rows per page">
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </label>
+      </div>
+      <div class="pagination-controls" id="paginationControls">
+        <!-- Populated dynamically -->
+      </div>
     </div>
   </div>
 </section>

@@ -129,6 +129,11 @@ export function renderDashboardView() {
         const issuer = escapeHtml(c.issuedBy || c.createdBy || 'Operator');
         const chkNoTag = c.checkNo ? `<span class="mono">#${escapeHtml(c.checkNo)}</span><span>•</span>` : '';
         const amtText = Number(c.amount) > 0 ? fmt(c.amount) : '—';
+        const st = safeStatus(c.status);
+        const voidReasonText = (c.voidReason || '').trim() || 'No cancellation reason recorded';
+        const statusBadge = st === 'void'
+          ? `<span class="badge-status status-void void-reason-trigger" tabindex="0" data-void-reason="${escapeHtml(voidReasonText)}" aria-label="Void reason: ${escapeHtml(voidReasonText)}">${st}<svg class="void-info-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>`
+          : `<span class="badge-status status-${st}">${st}</span>`;
         const item = document.createElement('div');
         item.className = 'recent-item';
         item.innerHTML = `
@@ -144,7 +149,7 @@ export function renderDashboardView() {
           </div>
           <div class="recent-meta-right">
             <span class="recent-amount">${amtText}</span>
-            <span class="badge-status status-${safeStatus(c.status)}">${safeStatus(c.status)}</span>
+            ${statusBadge}
           </div>
         `;
         recentList.appendChild(item);
