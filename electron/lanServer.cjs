@@ -8,7 +8,18 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const crypto = require('node:crypto');
 const { discoverLanHost, startDiscoveryResponder, isPrivateLanIp } = require('./lanDiscovery.cjs');
+const {
+  VALID_STATUSES,
+  clampString,
+  sanitizeNewCheque,
+  sanitizeChequeUpdate,
+  sanitizeBankAccount,
+  safeDecodeParam
+} = require('./lanValidation.cjs');
+
+const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB limit
 
 const DEFAULT_ACCOUNT = {
   id: 'acc_primary',
@@ -82,6 +93,8 @@ function buildCorsHeaders(req) {
   const headers = {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Vary': 'Origin'
   };
   const allowed = getAllowedOrigin(req);
@@ -102,24 +115,44 @@ function sendJson(req, res, statusCode, data) {
   res.end(body);
 }
 
+class HttpPayloadError extends Error {
+  constructor(statusCode, publicMessage) {
+    super(publicMessage);
+    this.statusCode = statusCode;
+    this.publicMessage = publicMessage;
+  }
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    let data = '';
+    let byteLength = 0;
+    const chunks = [];
+    let aborted = false;
+
     req.on('data', chunk => {
-      data += chunk;
-      if (data.length > 5 * 1024 * 1024) {
-        reject(new Error('Payload too large'));
+      if (aborted) return;
+      byteLength += chunk.length;
+      if (byteLength > MAX_BODY_BYTES) {
+        aborted = true;
+        req.destroy();
+        reject(new HttpPayloadError(413, 'Request payload too large'));
+        return;
       }
+      chunks.push(chunk);
     });
     req.on('end', () => {
-      if (!data) return resolve({});
+      if (aborted) return;
+      const raw = Buffer.concat(chunks).toString('utf-8');
+      if (!raw) return resolve({});
       try {
-        resolve(JSON.parse(data));
+        resolve(JSON.parse(raw));
       } catch {
-        reject(new Error('Invalid JSON body'));
+        reject(new HttpPayloadError(400, 'Invalid JSON body'));
       }
     });
-    req.on('error', reject);
+    req.on('error', () => {
+      if (!aborted) reject(new HttpPayloadError(400, 'Request stream error'));
+    });
   });
 }
 
@@ -136,9 +169,15 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
   function saveDb(dbObj) {
     ensureDataDir();
     dbObj.updatedAt = new Date().toISOString();
-    const tmpFile = `${dbFile}.tmp`;
-    fs.writeFileSync(tmpFile, JSON.stringify(dbObj, null, 2), 'utf-8');
-    fs.renameSync(tmpFile, dbFile);
+    const randomSuffix = crypto.randomBytes(6).toString('hex');
+    const tmpFile = path.join(dataDir, `cheque-db.${process.pid}.${randomSuffix}.tmp`);
+    try {
+      fs.writeFileSync(tmpFile, JSON.stringify(dbObj, null, 2), 'utf-8');
+      fs.renameSync(tmpFile, dbFile);
+    } catch (err) {
+      try { if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile); } catch {}
+      throw err;
+    }
   }
 
   function loadDb() {
@@ -311,42 +350,15 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
 
       if (pathname === '/api/cheques' && method === 'POST') {
         const body = await readBody(req);
-        const now = new Date().toISOString();
-        const issuer = (body.issuedBy || body.createdBy || 'Operator').trim() || 'Operator';
-        const cheque = {
-          id: body.id || ('chk_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7)),
-          accountId: body.accountId || 'acc_primary',
-          checkNo: (body.checkNo || '').trim(),
-          date: body.date || '',
-          payee: (body.payee || '').trim().toUpperCase(),
-          amount: Number(body.amount) || 0,
-          amountInWords: (body.amountInWords || '').trim(),
-          issuedBy: issuer,
-          printFields: {
-            checkNo: body.printFields?.checkNo !== false,
-            date: body.printFields?.date !== false,
-            payee: body.printFields?.payee !== false,
-            amount: body.printFields?.amount !== false
-          },
-          isCrossed: !!body.isCrossed,
-          crossStyle: body.crossStyle || (body.isCrossed ? 'account-payee' : ''),
-          status: body.status || 'issued',
-          remarks: (body.remarks || '').trim(),
-          voidReason: '',
-          createdAt: body.createdAt || now,
-          updatedAt: now,
-          createdBy: issuer,
-          updatedBy: issuer,
-          printedAt: body.status === 'printed' ? now : (body.printedAt || null)
-        };
+        const cheque = sanitizeNewCheque(body);
         db.cheques.unshift(cheque);
         addPayeeToDb(cheque.payee);
-        addIssuerToDb(issuer);
+        addIssuerToDb(cheque.issuedBy);
         const amtStr = cheque.amount > 0
           ? ` for ₱${cheque.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`
           : '';
         const chkNoStr = cheque.checkNo ? ` [#${cheque.checkNo}]` : '';
-        addAuditEntry(issuer, 'CHEQUE_CREATED', `Issued cheque${chkNoStr} to ${cheque.payee || '(No Payee)'}${amtStr} (by ${issuer})`);
+        addAuditEntry(cheque.issuedBy, 'CHEQUE_CREATED', `Issued cheque${chkNoStr} to ${cheque.payee || '(No Payee)'}${amtStr} (by ${cheque.issuedBy})`);
         saveDb(db);
         broadcastUpdate('sync');
         return sendJson(req, res, 201, cheque);
@@ -354,30 +366,17 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
 
       const chequeIdMatch = pathname.match(/^\/api\/cheques\/([^/]+)$/);
       if (chequeIdMatch && method === 'PUT') {
-        const id = decodeURIComponent(chequeIdMatch[1]);
+        const id = safeDecodeParam(chequeIdMatch[1]);
+        if (!id) return sendJson(req, res, 400, { error: 'Invalid cheque ID' });
         const body = await readBody(req);
         const idx = db.cheques.findIndex(c => c.id === id);
         if (idx < 0) return sendJson(req, res, 404, { error: 'Cheque not found' });
-        const now = new Date().toISOString();
-        const existing = db.cheques[idx];
-        const issuer = (body.issuedBy || existing.issuedBy || body.updatedBy || 'Operator').trim() || 'Operator';
-        const updated = {
-          ...existing,
-          ...body,
-          id: existing.id,
-          checkNo: body.checkNo !== undefined ? String(body.checkNo).trim() : (existing.checkNo || ''),
-          payee: body.payee !== undefined ? String(body.payee).trim().toUpperCase() : existing.payee,
-          amount: body.amount !== undefined ? (Number(body.amount) || 0) : existing.amount,
-          issuedBy: issuer,
-          updatedAt: now,
-          updatedBy: issuer,
-          printedAt: body.status === 'printed' ? now : (body.printedAt !== undefined ? body.printedAt : existing.printedAt)
-        };
+        const updated = sanitizeChequeUpdate(db.cheques[idx], body);
         db.cheques[idx] = updated;
         addPayeeToDb(updated.payee);
-        addIssuerToDb(issuer);
+        addIssuerToDb(updated.issuedBy);
         const chkNoStr = updated.checkNo ? ` [#${updated.checkNo}]` : '';
-        addAuditEntry(issuer, 'CHEQUE_EDITED', `Updated cheque${chkNoStr} for ${updated.payee || '(No Payee)'} (by ${issuer})`);
+        addAuditEntry(updated.issuedBy, 'CHEQUE_EDITED', `Updated cheque${chkNoStr} for ${updated.payee || '(No Payee)'} (by ${updated.issuedBy})`);
         saveDb(db);
         broadcastUpdate('sync');
         return sendJson(req, res, 200, updated);
@@ -385,14 +384,18 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
 
       const statusMatch = pathname.match(/^\/api\/cheques\/([^/]+)\/status$/);
       if (statusMatch && method === 'PATCH') {
-        const id = decodeURIComponent(statusMatch[1]);
+        const id = safeDecodeParam(statusMatch[1]);
+        if (!id) return sendJson(req, res, 400, { error: 'Invalid cheque ID' });
         const body = await readBody(req);
+        if (!body || !VALID_STATUSES.has(body.status)) {
+          return sendJson(req, res, 400, { error: 'Invalid cheque status' });
+        }
         const chk = db.cheques.find(c => c.id === id);
         if (!chk) return sendJson(req, res, 404, { error: 'Cheque not found' });
         const prevStatus = chk.status;
         const newStatus = body.status;
-        const reason = body.reason || '';
-        const userId = body.userId || chk.issuedBy || 'Operator';
+        const reason = clampString(body.reason, 300);
+        const userId = clampString(body.userId || chk.issuedBy, 80) || 'Operator';
         const now = new Date().toISOString();
         chk.status = newStatus;
         chk.updatedAt = now;
@@ -408,7 +411,7 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
       if (pathname === '/api/cheques' && method === 'DELETE') {
         const body = await readBody(req).catch(() => ({}));
         db.cheques = [];
-        addAuditEntry(body.userId || 'Operator', 'REGISTER_CLEARED', 'Cleared all cheque records from register');
+        addAuditEntry(clampString(body.userId, 80) || 'Operator', 'REGISTER_CLEARED', 'Cleared all cheque records from register');
         saveDb(db);
         broadcastUpdate('sync');
         return sendJson(req, res, 200, { ok: true });
@@ -416,7 +419,7 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
 
       if (pathname === '/api/payees' && method === 'POST') {
         const body = await readBody(req);
-        addPayeeToDb(body.name);
+        addPayeeToDb(clampString(body.name, 160));
         saveDb(db);
         broadcastUpdate('sync');
         return sendJson(req, res, 200, { payees: db.payees });
@@ -424,7 +427,9 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
 
       const payeeMatch = pathname.match(/^\/api\/payees\/(.+)$/);
       if (payeeMatch && method === 'DELETE') {
-        const name = decodeURIComponent(payeeMatch[1]).trim().toUpperCase();
+        const decoded = safeDecodeParam(payeeMatch[1]);
+        if (!decoded) return sendJson(req, res, 400, { error: 'Invalid payee name' });
+        const name = decoded.trim().toUpperCase();
         db.payees = db.payees.filter(p => p !== name);
         saveDb(db);
         broadcastUpdate('sync');
@@ -432,7 +437,8 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
       }
 
       if (pathname === '/api/accounts' && method === 'PUT') {
-        const account = await readBody(req);
+        const rawAccount = await readBody(req);
+        const account = sanitizeBankAccount(rawAccount);
         const idx = db.bankAccounts.findIndex(a => a.id === account.id);
         if (idx >= 0) db.bankAccounts[idx] = account;
         else db.bankAccounts.push(account);
@@ -443,7 +449,11 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
 
       if (pathname === '/api/audit' && method === 'POST') {
         const body = await readBody(req);
-        const entry = addAuditEntry(body.userId, body.action, body.details);
+        const entry = addAuditEntry(
+          clampString(body.userId, 80),
+          clampString(body.action, 60) || 'EVENT',
+          clampString(body.details, 500)
+        );
         saveDb(db);
         return sendJson(req, res, 201, entry);
       }
@@ -464,7 +474,10 @@ function startLanServer({ distDir, dataDir, port = 3456, bindHost = '0.0.0.0', e
 
       serveStaticFile(res, pathname);
     } catch (err) {
-      sendJson(req, res, 500, { error: err.message || 'Internal server error' });
+      if (err instanceof HttpPayloadError) {
+        return sendJson(req, res, err.statusCode, { error: err.publicMessage });
+      }
+      sendJson(req, res, 500, { error: 'Internal server error' });
     }
   });
 

@@ -43,6 +43,41 @@ export const registerTemplate = `
     </div>
   </div>
 
+  <!-- FIELD FILTERS BAR (DATE, ISSUED BY, PAYEE, CROSSED) -->
+  <div class="field-filters-bar" id="historyFieldFilters">
+    <label class="field-filter-group">
+      <span class="field-filter-label">Date</span>
+      <input type="date" id="filterChequeDate" class="field-filter-control" aria-label="Filter by cheque date">
+    </label>
+
+    <label class="field-filter-group">
+      <span class="field-filter-label">Issued By</span>
+      <select id="filterIssuedBy" class="field-filter-control" aria-label="Filter by Issued By">
+        <option value="all">All Issuers</option>
+      </select>
+    </label>
+
+    <label class="field-filter-group field-filter-payee">
+      <span class="field-filter-label">Payee</span>
+      <select id="filterPayee" class="field-filter-control" aria-label="Filter by Payee">
+        <option value="all">All Payees</option>
+      </select>
+    </label>
+
+    <label class="field-filter-group">
+      <span class="field-filter-label">Crossed</span>
+      <select id="filterCrossed" class="field-filter-control" aria-label="Filter by Crossed status">
+        <option value="all">All</option>
+        <option value="yes">Crossed Only</option>
+        <option value="no">Not Crossed</option>
+      </select>
+    </label>
+
+    <button type="button" id="btnClearFilters" class="btn-tactile btn-ghost btn-sm field-filter-reset" style="display: none;">
+      Clear Filters
+    </button>
+  </div>
+
   <!-- TABLE FOR DESKTOP / CARD LIST FOR MOBILE -->
   <div class="table-card-container">
     <div class="responsive-table-wrap">

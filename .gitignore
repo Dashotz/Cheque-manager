@@ -33,6 +33,8 @@ check.jpeg
 # Internal specs and docs containing real bank details
 DOCUMENTATION.md
 docs/
+*.docx
+*.doc
 
 # Rules and Skills
 rules/
@@ -88,6 +90,7 @@ dist-electron/
 build/
 out/
 release/
+releases/
 bin/
 obj/
 *.exe

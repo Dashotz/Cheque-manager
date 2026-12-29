@@ -1,131 +1,32 @@
 /**
  * Cheque Register (History) View Controller
  * Shared lifecycle ledger table with Check No., Issued By, Edit action,
- * status filtering, search querying, and CSV export.
+ * multi-field filtering, search querying, pagination, and CSV export.
  */
 
 import { getCheques, updateChequeStatus, clearCheques, getLastIssuedBy } from '../../services/storage.js';
 import { showToast } from '../../components/toast/toast.js';
 import { executePhysicalChequePrint } from '../../print/printEngine.js';
+import { safeStatus, escapeHtml, renderStatusBadgeHtml, setupVoidReasonTooltip } from './voidTooltip.js';
+import { populateSelectOptions, filterCheques, buildPaginationButtonsHtml } from './registerFilters.js';
 
 let activeStatusFilter = 'all';
+let activeDateFilter = '';
+let activeIssuerFilter = 'all';
+let activePayeeFilter = 'all';
+let activeCrossedFilter = 'all';
 let currentPage = 1;
 let pageSize = 10;
-let voidTooltipInitialized = false;
+
 let navigateTo = () => {};
 let getSession = () => null;
 let onStatusChangeCallback = () => {};
 let onEditChequeCallback = () => {};
 
-const VALID_STATUSES = new Set(['draft', 'issued', 'printed', 'pdc', 'cleared', 'void']);
-
-function safeStatus(status) {
-  return VALID_STATUSES.has(status) ? status : 'issued';
-}
-
-function renderStatusBadgeHtml(cheque) {
-  const st = safeStatus(cheque.status);
-  if (st === 'void') {
-    const reason = (cheque.voidReason || '').trim() || 'No cancellation reason recorded';
-    return `<span class="badge-status status-void void-reason-trigger" tabindex="0" data-void-reason="${escapeHtml(reason)}" aria-label="Void reason: ${escapeHtml(reason)}">${st}<svg class="void-info-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>`;
-  }
-  return `<span class="badge-status status-${st}">${st}</span>`;
-}
-
-function setupVoidReasonTooltip() {
-  if (voidTooltipInitialized) return;
-  voidTooltipInitialized = true;
-
-  let tooltip = document.getElementById('voidReasonTooltip');
-  if (!tooltip) {
-    tooltip = document.createElement('div');
-    tooltip.id = 'voidReasonTooltip';
-    tooltip.className = 'void-reason-tooltip';
-    tooltip.setAttribute('role', 'tooltip');
-    tooltip.innerHTML = `<div class="void-reason-tooltip-label">Void Reason</div><div class="void-reason-tooltip-text"></div>`;
-    document.body.appendChild(tooltip);
-  }
-
-  let activeTrigger = null;
-
-  const hideTooltip = () => {
-    activeTrigger = null;
-    tooltip.classList.remove('visible');
-  };
-
-  const showTooltip = (trigger) => {
-    const reason = trigger.getAttribute('data-void-reason');
-    if (!reason) return;
-    activeTrigger = trigger;
-
-    const textEl = tooltip.querySelector('.void-reason-tooltip-text');
-    if (textEl) textEl.textContent = reason;
-
-    tooltip.classList.add('visible');
-
-    const rect = trigger.getBoundingClientRect();
-    const tipRect = tooltip.getBoundingClientRect();
-    const margin = 8;
-
-    let top = rect.top - tipRect.height - margin;
-    if (top < margin) {
-      top = rect.bottom + margin;
-    }
-
-    let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
-    const maxLeft = window.innerWidth - tipRect.width - margin;
-    left = Math.max(margin, Math.min(left, maxLeft));
-
-    tooltip.style.top = `${Math.round(top)}px`;
-    tooltip.style.left = `${Math.round(left)}px`;
-  };
-
-  document.addEventListener('mouseover', (e) => {
-    const trigger = e.target.closest?.('.void-reason-trigger[data-void-reason]');
-    if (trigger) {
-      showTooltip(trigger);
-    } else if (activeTrigger) {
-      hideTooltip();
-    }
-  });
-
-  document.addEventListener('mouseout', (e) => {
-    if (!activeTrigger) return;
-    const related = e.relatedTarget;
-    if (!related || !activeTrigger.contains(related)) {
-      const nextTrigger = related?.closest?.('.void-reason-trigger[data-void-reason]');
-      if (!nextTrigger) hideTooltip();
-    }
-  });
-
-  document.addEventListener('focusin', (e) => {
-    const trigger = e.target.closest?.('.void-reason-trigger[data-void-reason]');
-    if (trigger) showTooltip(trigger);
-  });
-
-  document.addEventListener('focusout', (e) => {
-    if (activeTrigger && e.target.closest?.('.void-reason-trigger[data-void-reason]') === activeTrigger) {
-      hideTooltip();
-    }
-  });
-
-  window.addEventListener('scroll', hideTooltip, true);
-  window.addEventListener('resize', hideTooltip);
-}
-
 function csvSafe(val) {
   let s = String(val ?? '');
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return `"${s.replace(/"/g, '""')}"`;
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 export function setupRegister(navigator, sessionGetter, onStatusChanged, onEditCheque) {
@@ -171,6 +72,57 @@ export function setupRegister(navigator, sessionGetter, onStatusChanged, onEditC
     });
   });
 
+  document.getElementById('filterChequeDate')?.addEventListener('change', (e) => {
+    activeDateFilter = e.target.value || '';
+    currentPage = 1;
+    renderHistoryView();
+  });
+
+  document.getElementById('filterIssuedBy')?.addEventListener('change', (e) => {
+    activeIssuerFilter = e.target.value || 'all';
+    currentPage = 1;
+    renderHistoryView();
+  });
+
+  document.getElementById('filterPayee')?.addEventListener('change', (e) => {
+    activePayeeFilter = e.target.value || 'all';
+    currentPage = 1;
+    renderHistoryView();
+  });
+
+  document.getElementById('filterCrossed')?.addEventListener('change', (e) => {
+    activeCrossedFilter = e.target.value || 'all';
+    currentPage = 1;
+    renderHistoryView();
+  });
+
+  document.getElementById('btnClearFilters')?.addEventListener('click', () => {
+    activeStatusFilter = 'all';
+    activeDateFilter = '';
+    activeIssuerFilter = 'all';
+    activePayeeFilter = 'all';
+    activeCrossedFilter = 'all';
+    currentPage = 1;
+
+    if (searchInput) searchInput.value = '';
+    syncClearBtn();
+
+    const dateEl = document.getElementById('filterChequeDate');
+    const issuerEl = document.getElementById('filterIssuedBy');
+    const payeeEl = document.getElementById('filterPayee');
+    const crossedEl = document.getElementById('filterCrossed');
+    if (dateEl) dateEl.value = '';
+    if (issuerEl) issuerEl.value = 'all';
+    if (payeeEl) payeeEl.value = 'all';
+    if (crossedEl) crossedEl.value = 'all';
+
+    document.querySelectorAll('.status-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.status === 'all');
+    });
+
+    renderHistoryView();
+  });
+
   document.getElementById('selectPageSize')?.addEventListener('change', (e) => {
     const nextSize = Number(e.target.value);
     if (nextSize > 0) {
@@ -212,14 +164,11 @@ export function setupRegister(navigator, sessionGetter, onStatusChanged, onEditC
     }
   });
 
-  // Attach global action helpers for dynamically rendered action buttons
-  window.editChequeRecord = function(id) {
-    if (typeof onEditChequeCallback === 'function') {
-      onEditChequeCallback(id);
-    }
+  window.editChequeRecord = (id) => {
+    if (typeof onEditChequeCallback === 'function') onEditChequeCallback(id);
   };
 
-  window.reprintChequeRecord = function(id) {
+  window.reprintChequeRecord = (id) => {
     const chk = getCheques().find(c => c.id === id);
     if (chk) {
       executePhysicalChequePrint(chk);
@@ -228,7 +177,7 @@ export function setupRegister(navigator, sessionGetter, onStatusChanged, onEditC
     }
   };
 
-  window.markChequeCleared = function(id) {
+  window.markChequeCleared = (id) => {
     const chk = getCheques().find(c => c.id === id);
     if (chk) {
       const actor = getLastIssuedBy() || getSession()?.fullName || 'Operator';
@@ -240,21 +189,16 @@ export function setupRegister(navigator, sessionGetter, onStatusChanged, onEditC
     }
   };
 
-  // Delegated click handler for desktop table & mobile cards (eliminates inline onclick XSS sinks)
   const handleRowActionClick = (e) => {
     const btn = e.target.closest('button[data-action][data-id]');
     if (!btn) return;
-    const action = btn.dataset.action;
-    const id = btn.dataset.id;
+    const { action, id } = btn.dataset;
     if (!id) return;
 
-    if (action === 'edit') {
-      window.editChequeRecord(id);
-    } else if (action === 'print') {
-      window.reprintChequeRecord(id);
-    } else if (action === 'clear') {
-      window.markChequeCleared(id);
-    } else if (action === 'void') {
+    if (action === 'edit') window.editChequeRecord(id);
+    else if (action === 'print') window.reprintChequeRecord(id);
+    else if (action === 'clear') window.markChequeCleared(id);
+    else if (action === 'void') {
       const chk = getCheques().find(c => c.id === id);
       const label = chk ? (chk.payee || chk.checkNo || 'this cheque') : 'this cheque';
       if (typeof window.openVoidChequeModal === 'function') {
@@ -269,7 +213,7 @@ export function setupRegister(navigator, sessionGetter, onStatusChanged, onEditC
 export function renderHistoryView() {
   const cheques = getCheques();
   const searchInput = document.getElementById('inputSearchCheques');
-  const searchTxt = searchInput ? searchInput.value.toLowerCase().trim() : '';
+  const searchTxt = searchInput ? searchInput.value.trim() : '';
   const tbody = document.getElementById('chequeTableBody');
   const mobileContainer = document.getElementById('chequeMobileCards');
   const emptyState = document.getElementById('historyEmptyState');
@@ -282,56 +226,49 @@ export function renderHistoryView() {
   tbody.innerHTML = '';
   mobileContainer.innerHTML = '';
 
-  // Update count pills
+  const issuerSet = new Set();
+  const payeeSet = new Set();
   const counts = { all: cheques.length, issued: 0, printed: 0, pdc: 0, cleared: 0, void: 0 };
+
   cheques.forEach(c => {
     if (counts[c.status] !== undefined) counts[c.status]++;
+    issuerSet.add((c.issuedBy || c.createdBy || 'Operator').trim() || 'Operator');
+    const payeeVal = (c.payee || '').trim();
+    if (payeeVal) payeeSet.add(payeeVal);
   });
 
-  const setCnt = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  };
+  activeIssuerFilter = populateSelectOptions(document.getElementById('filterIssuedBy'), issuerSet, 'All Issuers', activeIssuerFilter);
+  activePayeeFilter = populateSelectOptions(document.getElementById('filterPayee'), payeeSet, 'All Payees', activePayeeFilter);
+
+  const clearFiltersBtn = document.getElementById('btnClearFilters');
+  if (clearFiltersBtn) {
+    const hasActive = Boolean(
+      activeDateFilter ||
+      activeIssuerFilter !== 'all' ||
+      activePayeeFilter !== 'all' ||
+      activeCrossedFilter !== 'all' ||
+      activeStatusFilter !== 'all' ||
+      searchTxt
+    );
+    clearFiltersBtn.style.display = hasActive ? 'inline-flex' : 'none';
+  }
+
+  const setCnt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   setCnt('cntAll', counts.all);
   setCnt('cntIssued', counts.issued);
   setCnt('cntPrinted', counts.printed);
   setCnt('cntPdc', counts.pdc);
   setCnt('cntCleared', counts.cleared);
   setCnt('cntVoid', counts.void);
+  setCnt('navChequeCount', counts.all);
 
-  const navCnt = document.getElementById('navChequeCount');
-  if (navCnt) navCnt.textContent = counts.all;
-
-  const numericSearch = searchTxt.replace(/[₱,\s]/g, '');
-
-  // Filter
-  const filtered = cheques.filter(c => {
-    const matchStatus = activeStatusFilter === 'all' || c.status === activeStatusFilter;
-    if (!matchStatus) return false;
-    if (!searchTxt) return true;
-
-    const issuer = (c.issuedBy || c.createdBy || '').toLowerCase();
-    const checkNo = (c.checkNo || '').toLowerCase();
-    const payee = (c.payee || '').toLowerCase();
-    const dateStr = (c.date || '').toLowerCase();
-    const statusStr = safeStatus(c.status).toLowerCase();
-    const voidReason = (c.voidReason || '').toLowerCase();
-    const remarks = (c.remarks || '').toLowerCase();
-    const rawAmt = c.amount != null ? String(c.amount) : '';
-    const formattedAmt = Number(c.amount) > 0
-      ? Number(c.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).toLowerCase()
-      : '';
-
-    return checkNo.includes(searchTxt) ||
-      payee.includes(searchTxt) ||
-      issuer.includes(searchTxt) ||
-      dateStr.includes(searchTxt) ||
-      statusStr.includes(searchTxt) ||
-      voidReason.includes(searchTxt) ||
-      remarks.includes(searchTxt) ||
-      rawAmt.includes(searchTxt) ||
-      formattedAmt.includes(searchTxt) ||
-      (numericSearch && rawAmt.includes(numericSearch));
+  const filtered = filterCheques(cheques, {
+    status: activeStatusFilter,
+    date: activeDateFilter,
+    issuer: activeIssuerFilter,
+    payee: activePayeeFilter,
+    crossed: activeCrossedFilter,
+    search: searchTxt
   });
 
   if (filtered.length === 0) {
@@ -341,11 +278,9 @@ export function renderHistoryView() {
   }
   if (emptyState) emptyState.style.display = 'none';
 
-  // Paginate
   const totalItems = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  if (currentPage > totalPages) currentPage = totalPages;
-  if (currentPage < 1) currentPage = 1;
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
 
   const startIdx = (currentPage - 1) * pageSize;
   const endIdx = Math.min(startIdx + pageSize, totalItems);
@@ -366,7 +301,6 @@ export function renderHistoryView() {
     const statusBadgeHtml = renderStatusBadgeHtml(c);
     const idAttr = escapeHtml(c.id);
 
-    // Desktop Table Row
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td class="mono" style="font-weight: 600;">${checkNoDisplay}</td>
@@ -387,7 +321,6 @@ export function renderHistoryView() {
     `;
     tbody.appendChild(tr);
 
-    // Mobile Card
     const card = document.createElement('div');
     card.className = 'mobile-cheque-card';
     card.innerHTML = `
@@ -410,42 +343,13 @@ export function renderHistoryView() {
     mobileContainer.appendChild(card);
   });
 
-  // Render Pagination Bar
-  if (paginationBar) {
-    paginationBar.style.display = 'flex';
-  }
+  if (paginationBar) paginationBar.style.display = 'flex';
   if (paginationSummary) {
     paginationSummary.textContent = `Showing ${startIdx + 1}–${endIdx} of ${totalItems} cheque${totalItems === 1 ? '' : 's'}`;
   }
   if (paginationControls) {
     paginationControls.innerHTML = buildPaginationButtonsHtml(currentPage, totalPages);
   }
-}
-
-function buildPaginationButtonsHtml(page, totalPages) {
-  const pages = [];
-  if (totalPages <= 7) {
-    for (let i = 1; i <= totalPages; i++) pages.push(i);
-  } else {
-    pages.push(1);
-    if (page > 3) pages.push('...');
-    const start = Math.max(2, page - 1);
-    const end = Math.min(totalPages - 1, page + 1);
-    for (let i = start; i <= end; i++) pages.push(i);
-    if (page < totalPages - 2) pages.push('...');
-    pages.push(totalPages);
-  }
-
-  let html = `<button type="button" class="page-btn" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="Previous page">Prev</button>`;
-  pages.forEach(p => {
-    if (p === '...') {
-      html += `<span class="page-ellipsis" aria-hidden="true">…</span>`;
-    } else {
-      html += `<button type="button" class="page-btn${p === page ? ' active' : ''}" data-page="${p}" ${p === page ? 'aria-current="page"' : ''}>${p}</button>`;
-    }
-  });
-  html += `<button type="button" class="page-btn" data-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''} aria-label="Next page">Next</button>`;
-  return html;
 }
 
 export function exportChequesCsv() {

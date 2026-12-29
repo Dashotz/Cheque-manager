@@ -133,13 +133,40 @@ export function setupNavigation({ onViewSwitch }) {
     closeMobileDrawer();
   });
 
-  // Keyboard Hotkeys: Alt+N (New Cheque), Esc (Close Modals & Mobile Drawer)
+  // Desktop Productivity Hotkeys:
+  // Alt+N (Issue), Alt+D (Dashboard), Alt+H (History), Alt+C (Calibration), Alt+S (Settings)
+  // '/' (Focus Cheque Register search), Esc (Close Modals & Mobile Drawer)
   window.addEventListener('keydown', (e) => {
-    if (e.altKey && (e.key === 'n' || e.key === 'N')) {
-      e.preventDefault();
-      switchView('new-cheque');
-      document.getElementById('inputPayee')?.focus();
+    const tag = e.target?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'n') {
+        e.preventDefault();
+        switchView('new-cheque');
+        document.getElementById('inputPayee')?.focus();
+      } else if (k === 'd') {
+        e.preventDefault();
+        switchView('dashboard');
+      } else if (k === 'h') {
+        e.preventDefault();
+        switchView('history');
+      } else if (k === 'c') {
+        e.preventDefault();
+        switchView('calibration');
+      } else if (k === 's') {
+        e.preventDefault();
+        switchView('settings');
+      }
+    } else if (e.key === '/' && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const historyPanel = document.getElementById('viewHistory');
+      if (historyPanel?.classList.contains('active')) {
+        e.preventDefault();
+        document.getElementById('inputSearchCheques')?.focus();
+      }
     }
+
     if (e.key === 'Escape') {
       closeAllModals();
       closeMobileDrawer();

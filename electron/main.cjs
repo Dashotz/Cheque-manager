@@ -62,8 +62,11 @@ async function createWindow() {
     }
   });
 
-  // Block popups and navigation away from the local app origin
+  // Block popups, webview attachment, and navigation away from the local app origin
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWindow.webContents.on('will-attach-webview', (event) => {
+    event.preventDefault();
+  });
   mainWindow.webContents.on('will-navigate', (event, navUrl) => {
     try {
       const parsed = new URL(navUrl);
@@ -90,11 +93,12 @@ ipcMain.handle('get-discovered-host-url', async () => {
 // Handle native print command with custom silent / paper geometry
 ipcMain.handle('print-cheque', async (event, options = {}) => {
   if (!mainWindow) return { success: false, error: 'No active window' };
+  const safeOptions = options && typeof options === 'object' ? options : {};
 
   return new Promise((resolve) => {
     mainWindow.webContents.print(
       {
-        silent: options.silent || false,
+        silent: Boolean(safeOptions.silent),
         printBackground: true,
         margins: {
           marginType: 'none'
@@ -106,7 +110,7 @@ ipcMain.handle('print-cheque', async (event, options = {}) => {
         landscape: true
       },
       (success, failureReason) => {
-        resolve({ success, failureReason });
+        resolve({ success, failureReason: success ? '' : String(failureReason || 'Print failed') });
       }
     );
   });

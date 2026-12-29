@@ -14,6 +14,7 @@
 @import './components/toast/toast.css';
 
 /* 3. Feature Views */
+@import './views/issueCheque/chequeCanvas.css';
 @import './views/issueCheque/issueCheque.css';
 @import './views/dashboard/dashboard.css';
 @import './views/register/register.css';
