@@ -1,21 +1,56 @@
-# Cheque Manager
+<div align="center">
+  <img src="assets/logo.png" alt="Cheque Manager" width="96" height="96" />
 
-Cheque Manager is a desktop program for printing **BDO cheques** (for now) and keeping a shared record of all issued cheques across office computers.
+  <h1>Cheque Manager</h1>
+
+  <hr />
+
+  <p><strong>Print aligned BDO cheques and share one office register in real time.</strong></p>
+
+  <p>
+    Local-first desktop app for Windows. No cloud uploads, no accounts,<br />
+    zero-config Wi-Fi/LAN sync across office PCs, and millimeter printer calibration.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/release-v1.3.0-3B82F6?style=flat-square" alt="Release v1.3.0" />
+    <img src="https://img.shields.io/badge/platform-Windows-475569?style=flat-square" alt="Platform Windows" />
+    <img src="https://img.shields.io/badge/bank-BDO%20Cheques-1E3A8A?style=flat-square" alt="Bank BDO Cheques" />
+    <img src="https://img.shields.io/badge/sync-Office%20LAN-6366F1?style=flat-square" alt="Office LAN Sync" />
+    <img src="https://img.shields.io/badge/offline-100%25%20local-10B981?style=flat-square" alt="100% Local" />
+  </p>
+</div>
+
+  <hr />
+
+  <p><strong>Print aligned BDO cheques and share one office register in real time.</strong></p>
+
+  <p>
+    Local-first desktop app for Windows. No cloud uploads, no accounts,<br />
+    zero-config Wi-Fi/LAN sync across office PCs, and millimeter printer calibration.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/release-v1.3.0-3B82F6?style=flat-square" alt="Release v1.3.0" />
+    <img src="https://img.shields.io/badge/platform-Windows-475569?style=flat-square" alt="Platform Windows" />
+    <img src="https://img.shields.io/badge/bank-BDO%20Cheques-1E3A8A?style=flat-square" alt="Bank BDO Cheques" />
+    <img src="https://img.shields.io/badge/sync-Office%20LAN-6366F1?style=flat-square" alt="Office LAN Sync" />
+    <img src="https://img.shields.io/badge/offline-100%25%20local-10B981?style=flat-square" alt="100% Local" />
+  </p>
+</div>
 
 > **Note:** The cheque layout and printer alignment are currently set up for **BDO cheques only**.
-
-Its purpose is to replace manual handwriting on cheques with clean, aligned printing, reduce mistakes on dates and amounts, and let office staff see and manage the same cheque history together.
 
 ---
 
 ## What It Does
 
-- **Issue & Print Cheques**: Enter the Check Number, Issued By name, Date, Payee Name, and Amount. The amount in words is filled in automatically using words only.
-- **Flexible Print Toggles**: Turn **Check No.**, **Date**, **Amount**, and **Name (Payee)** on or off before printing. For example, you can print the Payee Name first, then edit the same cheque later to add and print only the Date and Amount.
-- **Cross Cheque Option**: Add an `ACCOUNT PAYEE ONLY` stamp or two parallel lines to the top-left corner of the cheque.
-- **Cheque Register**: View all issued cheques in one table with Check No., Date, Payee, Amount, Issued By, Crossed status, and Status (`Issued`, `Printed`, `PDC`, `Cleared`, `Void`). You can search, filter, edit, reprint, mark as cleared, void with a reason, or export the list to CSV.
-- **Dashboard**: See monthly totals, pending post-dated cheques, cleared cheques, voided cheques, recent activity, and a summary of cheques issued by each staff member.
-- **Shared Office History**: Computers connected to the same office Wi-Fi or network automatically share the same cheque history. Each computer still keeps its own printer calibration and remembers its own operator name.
+- **Issue & Print Cheques:** Enter the Check Number, Issued By name, Date, Payee Name, and Amount. The amount in words is filled in automatically using words only.
+- **Flexible Print Toggles:** Turn **Check No.**, **Date**, **Amount**, and **Name (Payee)** on or off before printing. For example, print the Payee Name first, then edit the same cheque later to add and print only the Date and Amount.
+- **Cross Cheque Option:** Add an `ACCOUNT PAYEE ONLY` stamp or two parallel lines to the top-left corner of the cheque.
+- **Cheque Register:** View all issued cheques in one paginated table with search, status tabs (`Issued`, `Printed`, `PDC`, `Cleared`, `Void`), and filters for **Date**, **Issued By**, **Payee**, and **Crossed**. Hover over any `VOID` badge to view its cancellation reason. Edit, reprint, mark as cleared, void with a reason, or export to CSV.
+- **Dashboard:** See monthly totals, pending post-dated cheques, cleared cheques, voided cheques, recent activity, and a summary of cheques issued by each staff member.
+- **Shared Office History:** Computers on the same office Wi-Fi or LAN automatically share the same cheque history in real time. Each computer keeps its own printer calibration and remembers its own operator name.
 
 ---
 
@@ -72,4 +107,3 @@ Use these calibration values:
 
 - Leave the print window settings on their **default** values — no need to change scale or margins.
 - If a printer shifts slightly because of roller wear, adjust the Global X or Y offset by `0.5` mm at a time in the **Calibration** tab and test again.
-

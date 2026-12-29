@@ -52,6 +52,7 @@ async function createWindow() {
     height: 850,
     minWidth: 960,
     minHeight: 650,
+    icon: path.join(__dirname, '../build/icon.ico'),
     title: 'Cheque Manager — Digital Cheque Issuing & Printing System',
     autoHideMenuBar: true,
     webPreferences: {
